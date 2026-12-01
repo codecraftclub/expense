@@ -79,6 +79,13 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
 #toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#1e1b4b;color:#fff;padding:10px 18px;border-radius:20px;display:none;z-index:40;font-size:14px}
 @media(min-width:900px){#bud.on{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}}
 .kc{display:inline-flex;align-items:center;gap:4px;background:#ede9fe;color:#4c1d95;border-radius:20px;padding:3px 4px 3px 10px;font-size:12px;margin:6px 4px 0 0}.kc button{border:0;background:#8b5cf6;color:#fff;border-radius:50%;width:18px;height:18px;line-height:1;padding:0;font-size:12px}
+#toast{pointer-events:none}
+#undoBar{z-index:20!important;pointer-events:none!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+#undoBar button{pointer-events:auto}
+@media(min-width:900px){#undoBar{bottom:24px!important}}
+#seg button{font-size:13px;padding:10px 2px}
+.seg button.on[data-t=recent]{background:#4338ca;color:#fff}
+.rdate{font-size:12px;font-weight:700;color:var(--mute);margin:12px 2px 2px}
 </style>
 </head>
 <body>
@@ -114,8 +121,9 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
       <button data-t="income" onclick="setType('income')">⬇ Income</button>
       <button data-t="expense" class="on" onclick="setType('expense')">⬆ Expense</button>
       <button data-t="transfer" onclick="setType('transfer')">⇄ Transfer</button>
+      <button data-t="recent" onclick="setType('recent')">🕒 Recent</button>
     </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px"><small style="color:var(--mute)" id="tHint"></small><span style="display:flex;gap:8px"><button class="plus" id="plusBtn" onclick="openAdd()">+</button></span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px"><small style="color:var(--mute)" id="tHint"></small><span style="display:flex;gap:8px"><button class="plus" id="plusBtn" onclick="if(recentView)addTy=type;openAdd()">+</button></span></div>
   </div>
   <div id="txMon"></div>
   <input id="txQ" type="search" placeholder="🔍 പേര് / തുക / category / അക്കൗണ്ട് തിരയൂ" oninput="txSearch(this.value)" style="margin:0 0 10px">
@@ -271,7 +279,8 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
 
 <script>
 const $=id=>document.getElementById(id);
-const GROUPS={bank:{n:'ബാങ്ക് / Banks',ic:'🏦',c:'#2563eb'},card:{n:'കാർഡ് / Cards',ic:'💳',c:'#ef4444'},emi:{n:'EMI',ic:'📆',c:'#f59e0b'},cash:{n:'കയ്യിലെ പണം / Cash in hand',ic:'💵',c:'#059669'}};
+const GROUPS={bank:{n:'ബാങ്ക് / Banks',ic:'🏦',c:'#2563eb'},card:{n:'കാർഡ് / Cards',ic:'💳',c:'#ef4444'},emi:{n:'EMI',ic:'📆',c:'#f59e0b'},cash:{n:'കയ്യിലെ പണം / Cash in hand',ic:'💵',c:'#059669'},wallet:{n:'വാലറ്റ് / Wallets',ic:'👛',c:'#7c3aed'}};
+const GO=g=>g==='cash'?0:g==='wallet'?1:2;
 const CATS=['ഭക്ഷണം','യാത്ര','ഷോപ്പിംഗ്','ബില്ലുകൾ','ആരോഗ്യം','വിനോദം','വിദ്യാഭ്യാസം','വാടക','ശമ്പളം','മറ്റുള്ളവ'];
 const COL=['#dc2626','#f97316','#f59e0b','#059669','#2563eb','#dc2626','#0891b2','#ef4444'];
 let D=JSON.parse(localStorage.getItem('em_data')||'null')||{acc:[{id:1,name:'Cash',group:'cash',open:0}],tx:[]};
@@ -294,7 +303,7 @@ function mergeData(a,b){a=a||{};b=b||{};
    c[k]=pb?Bc[k]:Ac[k];cu[k]=Math.max(ta,tb)}
   const tA=A.tu||0,tB=B.tu||0;let t;
   if(tA!==tB)t=tB>tA?B.t:A.t;else t=(A.t==null&&B.t==null)?null:Math.max(+A.t||0,+B.t||0);
-  return {t:t==null?null:t,tu:Math.max(tA,tB),c,cu}};const A0=a.bud||{},B0=b.bud||{},r=mb(A0,B0),H={};for(const k of new Set([...Object.keys(A0.h||{}),...Object.keys(B0.h||{})]))H[k]=mb((A0.h||{})[k]||{},(B0.h||{})[k]||{});r.h=H;return r})(),ckw:{...(b.ckw||{}),...(a.ckw||{})},msd:((a.msdU||0)>=(b.msdU||0)?a.msd:b.msd)||a.msd||b.msd||1,msdU:Math.max(a.msdU||0,b.msdU||0),del}}
+  return {t:t==null?null:t,tu:Math.max(tA,tB),c,cu}};const A0=a.bud||{},B0=b.bud||{},r=mb(A0,B0),H={};for(const k of new Set([...Object.keys(A0.h||{}),...Object.keys(B0.h||{})]))H[k]=mb((A0.h||{})[k]||{},(B0.h||{})[k]||{});r.h=H;return r})(),ckw:{...(b.ckw||{}),...(a.ckw||{})},nd:[...new Set([...(a.nd||[]),...(b.nd||[])])],msd:((a.msdU||0)>=(b.msdU||0)?a.msd:b.msd)||a.msd||b.msd||1,msdU:Math.max(a.msdU||0,b.msdU||0),del}}
 window.emMerge=(c,quiet)=>{if(!localStorage.getItem('em_bak'))localStorage.setItem('em_bak',JSON.stringify(D));D=mergeData(D,c);if(!D.acc.length)D.acc=[{id:1,name:'Cash',group:'cash',open:0}];
  
  localStorage.setItem('em_data',JSON.stringify(D));processRec();if(!quiet)save();render()};
@@ -405,18 +414,54 @@ function saveXk(){const n=$('xkCat').value;if(!n)return toast('ഏതെങ്�
  const v=$('xkIn').value.trim();if(!v)return toast('വാക്കുകൾ ടൈപ്പ് ചെയ്യൂ');
  D.ckw=D.ckw||{};D.ckw[n.toLowerCase()]=kwMerge(D.ckw[n.toLowerCase()],v);save();$('xkIn').value='';xkLoad();render();toast('Extra keywords സേവ് ചെയ്തു ✔')}
 
-function go(t){if(t==='set')setSub('');document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id===t));
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));window.scrollTo(0,0)}
+const SP={},tabStack=[];
+const curTab=()=>{const e=document.querySelector('.tab.on');return e?e.id:'home'};
+function showTab(t,back){if(t==='set')setSub('');document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id===t));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));window.scrollTo(0,back?(SP[t]||0):0)}
+function go(t){const c=curTab();if(t!==c){SP[c]=window.scrollY;tabStack.push(c);if(tabStack.length>30)tabStack.shift()}showTab(t);undoHide()}
+
+/* ---------- Phone Back button: close popup -> sub page -> previous page -> exit ---------- */
+const MCLOSE={modal:()=>closeAdd(),cmodal:()=>closeCat(),amodal:()=>closeAcc(),aemodal:()=>closeAccEdit(),ccmodal:()=>closeCC(),dfmodal:()=>dfClose(),bxmodal:()=>bxClose(),remodal:()=>reClose(),cbmodal:()=>cbClose(),txmodal:()=>closeTxInfo(),kwmodal:()=>closeKw(),ssmodal:()=>closeSS(),pmodal:()=>closePay(),lmodal:()=>{$('lmodal').style.display='none'}};
+const mStack=[];
+function handleBack(){
+ while(mStack.length){const id=mStack[mStack.length-1],el=$(id);
+  if(!el||el.style.display!=='flex'){mStack.pop();continue}
+  if(id==='lgmodal'){if(localStorage.getItem('em_ui_set'))el.style.display='none';else toast('ഭാഷ തിരഞ്ഞെടുത്ത് OK അമർത്തൂ');return true}
+  if(MCLOSE[id])MCLOSE[id]();else el.style.display='none';return true}
+ if(curTab()==='set'&&$('setMenu').style.display==='none'){setSub('');return true}
+ if(tabStack.length){showTab(tabStack.pop(),true);return true}
+ if(curTab()!=='home'){showTab('home',true);return true}
+ return false}
+let exitArm=false,exitT=0;
+const armGuard=()=>{try{history.pushState({g:1},'')}catch(e){}};
+/* Chrome ignores history entries added without a tap, so the first guard entry is added on the first user gesture */
+let guarded=false;
+function armFirst(){if(guarded)return;guarded=true;try{if(!(history.state&&history.state.g)){history.replaceState({b:1},'');armGuard()}}catch(e){}}
+['pointerup','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,armFirst,{capture:true,passive:true}));
+window.addEventListener('popstate',()=>{
+ if(handleBack()){armGuard();return}
+ if(exitArm){exitArm=false;clearTimeout(exitT);history.back();return}
+ exitArm=true;toast('പുറത്തുകടക്കാൻ ഒരിക്കൽ കൂടി Back അമർത്തൂ');armGuard();exitT=setTimeout(()=>{exitArm=false},2200)});
+new MutationObserver(ms=>{ms.forEach(m=>{const el=m.target,id=el.id,i=mStack.indexOf(id);
+ if(!(id in MCLOSE)&&id!=='lgmodal')return;
+ if(el.style.display==='flex'){if(i<0){mStack.push(id);undoHide()}}else if(i>=0)mStack.splice(i,1)})})
+ .observe(document.body,{subtree:true,attributes:true,attributeFilter:['style']});
 
 function balance(a){let b=+a.open;const so=a.asOn||'';D.tx.forEach(t=>{if(so&&t.date<=so)return;
  if(t.type==='income'&&t.acc==a.id)b+=t.amt;
  if(t.type==='expense'&&t.acc==a.id)b-=t.amt;
  if(t.type==='transfer'){if(t.acc==a.id)b-=t.amt;if(t.to==a.id)b+=t.amt}});return b}
 
-function setType(t){type=t;
- document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
- $('tHint').textContent=t==='transfer'?'+ അമർത്തി അക്കൗണ്ടുകൾ തമ്മിൽ പണം മാറ്റാം':t==='expense'?'+ ചെലവ് ചേർക്കാം':'+ വരവ് ചേർക്കാം';
+let recentView=false,recN=40;
+function setType(t){recentView=t==='recent';if(!recentView)type=t;
+ document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===(recentView?'recent':type)));
+ $('tHint').textContent=recentView?'ഏറ്റവും പുതിയ എല്ലാ ഇടപാടുകളും · ✎ അമർത്തി മാറ്റാം':type==='transfer'?'+ അമർത്തി അക്കൗണ്ടുകൾ തമ്മിൽ പണം മാറ്റാം':type==='expense'?'+ ചെലവ് ചേർക്കാം':'+ വരവ് ചേർക്കാം';
  render()}
+function recentList(){const all=D.tx.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.id-a.id);
+ if(!all.length)return '<div class="card empty">ഇടപാടുകൾ ഒന്നുമില്ല</div>';
+ const show=all.slice(0,recN),td=todayStr(),yd=f(new Date(Date.now()-864e5)),ml=UIC==='ml';let last='',h='';
+ show.forEach(t=>{if(t.date!==last){last=t.date;h+='<div class="rdate">'+(t.date===td?(ml?'ഇന്ന് · ':'Today · '):t.date===yd?(ml?'ഇന്നലെ · ':'Yesterday · '):'')+fd(t.date)+'</div>'}h+=txRow(t)});
+ return '<div class="card"><small style="color:var(--mute)">'+show.length+' / '+all.length+' ഇടപാടുകൾ</small>'+h+(all.length>show.length?'<button class="btn sec" onclick="recN+=40;render()">കൂടുതൽ കാണിക്കൂ</button>':'')+'</div>'}
 function fillSelects(){}
 
 function saveTx(tx){
@@ -433,10 +478,14 @@ function saveTx(tx){
 
 function delTx(id){const t=D.tx.find(x=>x.id===id);if(!t)return;tomb(id);D.tx=D.tx.filter(x=>x.id!==id);save();render();showUndo(t)}
 let undoTimer=null;
-function showUndo(t){let b=$('undoBar');if(!b){b=document.createElement('div');b.id='undoBar';b.style.cssText='position:fixed;left:12px;right:12px;bottom:90px;z-index:9999;background:#1e1b4b;color:#fff;border-radius:14px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:14px';document.body.appendChild(b)}
- b.innerHTML='<span>🗑 '+esc(t.type==='transfer'?'Transfer':(t.cat||''))+' '+inr(t.amt)+' ഡിലീറ്റ് ചെയ്തു</span><button style="border:0;background:#fff;color:#b91c1c;font-weight:700;border-radius:10px;padding:8px 12px;flex:none">↩ തിരിച്ചെടുക്കുക</button>';
- b.style.display='flex';clearTimeout(undoTimer);undoTimer=setTimeout(()=>{b.style.display='none'},7000);
- b.querySelector('button').onclick=()=>{clearTimeout(undoTimer);b.style.display='none';const n={...t,id:Date.now()*1000+Math.floor(Math.random()*1000)};D.tx.unshift(n);D.tx.sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);save();render();toast('തിരിച്ചെടുത്തു ✔')}}
+function undoHide(){clearTimeout(undoTimer);const b=$('undoBar');if(b)b.style.display='none'}
+function undoShow(html,label,ms,fn){let b=$('undoBar');
+ if(!b){b=document.createElement('div');b.id='undoBar';b.style.cssText='position:fixed;bottom:90px;z-index:20;background:#1e1b4b;color:#fff;border-radius:14px;padding:8px 10px;display:none;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:14px';document.body.appendChild(b)}
+ b.innerHTML='<span style="min-width:0">'+html+'</span><button class="uu" style="border:0;background:#fff;color:#b91c1c;font-weight:700;border-radius:10px;padding:8px 12px;flex:none">'+label+'</button><button class="ux" aria-label="Close" style="border:0;background:#ffffff30;color:#fff;border-radius:50%;width:28px;height:28px;flex:none;padding:0;font-size:14px">✕</button>';
+ b.style.display='flex';clearTimeout(undoTimer);undoTimer=setTimeout(undoHide,ms);
+ b.querySelector('.uu').onclick=()=>{undoHide();fn()};b.querySelector('.ux').onclick=undoHide}
+function showUndo(t){undoShow('🗑 '+esc(t.type==='transfer'?'Transfer':(t.cat||''))+' '+inr(t.amt)+' ഡിലീറ്റ് ചെയ്തു','↩ തിരിച്ചെടുക്കുക',5000,()=>{
+  const n={...t,id:Date.now()*1000+Math.floor(Math.random()*1000)};D.tx.unshift(n);D.tx.sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);save();render();toast('തിരിച്ചെടുത്തു ✔')})}
 
 function txRow(t){
  const sign=t.type==='income'?'+':t.type==='expense'?'−':'⇄';
@@ -453,12 +502,13 @@ function txGo(d){txOff=Math.max(-60,Math.min(12,txOff+d));render()}
 function txMonBar(){
  const nb='border:0;background:#f1f3f9;color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:18px;padding:0;flex:none';
  return `<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px"><button type="button" aria-label="Previous month" style="${nb}" onclick="txGo(-1)" ${txOff<=-60?'disabled':''}>‹</button><b style="font-size:16px;text-align:center">${periodLabel(txOff)}${txOff===0?'':' <button type="button" onclick="txOff=0;render()" style="border:0;background:#eef2ff;color:#4338ca;border-radius:10px;padding:2px 8px;font-size:12px;margin-left:6px">ഈ മാസം</button>'}</b><button type="button" aria-label="Next month" style="${nb}" onclick="txGo(1)" ${txOff>=12?'disabled':''}>›</button></div>`}
-function txSearch(v){txQ=String(v||'').trim().toLowerCase();$('txMon').style.display=txQ?'none':'';$('txList').innerHTML=listView()}
+function txSearch(v){txQ=String(v||'').trim().toLowerCase();$('txMon').style.display=(txQ||recentView)?'none':'';$('txList').innerHTML=listView()}
 function listView(){
  if(txQ){const r=D.tx.filter(t=>[t.note,t.cat,t.amt,inr(t.amt),(accById(t.acc)||{}).name,(accById(t.to)||{}).name,t.date,fd(t.date),t.type].join(' ').toLowerCase().includes(txQ));
   if(!r.length)return '<div class="card empty">ഒന്നും കണ്ടെത്തിയില്ല</div>';
   const sum=r.reduce((a,t)=>a+(t.type==='income'?t.amt:t.type==='expense'?-t.amt:0),0);
   return '<div class="card"><small style="color:var(--mute)">'+r.length+' ഫലങ്ങൾ'+(r.length>100?' (ആദ്യ 100)':'')+'</small>'+r.slice(0,100).map(txRow).join('')+'</div>'}
+ if(recentView)return recentList();
  const list=D.tx.filter(x=>x.type===type&&mOf(x.date)===mk(txOff));
  if(!list.length)return '<div class="card empty">ഈ മാസം ഇടപാടുകൾ ഒന്നുമില്ല</div>';
  if(type==='transfer')return '<div class="card">'+list.map(txRow).join('')+'</div>';
@@ -474,13 +524,13 @@ function render(){
  $('sInc').textContent=inr(inc);$('sExp').textContent=inr(exp);
  $('sBal').textContent=inr(inc-exp);$('sMon').textContent='📅 '+periodLabel(0);
  $('recent').innerHTML=D.tx.slice(0,5).map(txRow).join('')||'<div class="empty">ഇടപാടുകൾ ഒന്നുമില്ല</div>';
- $('txMon').innerHTML=txMonBar();$('txList').innerHTML=listView();
+ $('txMon').innerHTML=txMonBar();$('txMon').style.display=(txQ||recentView)?'none':'';$('txList').innerHTML=listView();
  fillSelects();syncDate();
- $('accList').innerHTML=Object.entries(GROUPS).sort((x,y)=>(y[0]==='cash')-(x[0]==='cash')).map(([g,m])=>{if(g==='emi')return emiCard(m);
+ $('accList').innerHTML=Object.entries(GROUPS).sort((x,y)=>GO(x[0])-GO(y[0])).map(([g,m])=>{if(g==='emi')return emiCard(m);
   const list=D.acc.filter(a=>a.group===g);const liab=g==='card'||g==='emi';
   const total=list.reduce((s,a)=>s+balance(a),0);
   return `<div class="card" style="border-top:5px solid ${m.c}"><div class="ghead"><h3>${m.ic} ${m.n}</h3><button class="add" onclick="addAcc('${g}')">+ ചേർക്കൂ</button></div>
-  ${g==='card'?cardTotals(list):`<div style="color:${m.c};font-weight:700;margin-bottom:4px">${liab?'ആകെ കുടിശ്ശിക: '+inr(-total):'ആകെ: '+inr(total)}</div>`}
+  ${g==='wallet'?walletChips():''}${g==='card'?cardTotals(list):`<div style="color:${m.c};font-weight:700;margin-bottom:4px">${liab?'ആകെ കുടിശ്ശിക: '+inr(-total):'ആകെ: '+inr(total)}</div>`}
   ${list.map(a=>{const b=balance(a);return `<div class="row" style="cursor:pointer" onclick="openAccTx(${a.id})"><div class="dot" style="background:${m.c}">${m.ic}</div><div class="grow"><b>${esc(a.name)}</b>${g==='card'&&a.sd&&a.dd?'':`<small>${liab?'കുടിശ്ശിക':'ബാലൻസ്'}</small>`}</div>${g==='card'&&a.sd&&a.dd?'':`<div class="amt" style="color:${liab?(b<0?'var(--exp)':'var(--inc)'):(b<0?'var(--exp)':'var(--ink)')}">${inr(liab?-b:b)}</div>`}<button class="del" onclick="event.stopPropagation();delAcc(${a.id})">×</button></div>${g==='card'?cardHtml(a):''}`}).join('')||'<div class="empty">ഒന്നുമില്ല</div>'}</div>`}).join('')+autoCard();renderReports();renderBudget();drawSettings()}
 
 function addAcc(g){
@@ -490,6 +540,14 @@ function addAcc(g){
  const a={id:Date.now(),name:name.trim(),group:g,open:liab?-v:v};a.kw=(prompt('ഈ അക്കൗണ്ട് പറയുമ്പോൾ ഉപയോഗിക്കുന്ന വാക്കുകൾ (കോമ ഇട്ട്, വേണ്ടെങ്കിൽ ഒഴിച്ചിടൂ)','')||'').trim();
  if(liab){a.sd=parseInt(prompt('ബിൽ (സ്റ്റേറ്റ്മെന്റ്) തീയതി — മാസത്തിലെ ദിവസം (1-31):','15'))||0;a.dd=parseInt(prompt('ബിൽ അടയ്ക്കേണ്ട അവസാന തീയതി — ദിവസം (1-31):','5'))||0}
  D.acc.push(a);save();render()}
+const WKW={'Paytm':'paytm,പേടിഎം','PhonePe':'phonepe,ഫോൺപേ','Google Pay':'google pay,gpay,ജിപേ','Amazon Pay':'amazon pay,amazon,ആമസോൺ','Mobikwik':'mobikwik','FreeCharge':'freecharge'};
+function walletChips(){return '<small style="color:var(--mute);display:block;margin:2px 0 4px">വേഗത്തിൽ ചേർക്കാൻ ഒന്ന് തൊടൂ:</small><div style="margin-bottom:6px">'+[...Object.keys(WKW),'Other'].map(w=>`<button type="button" class="chip" style="border:0;margin:3px 6px 3px 0" data-w="${w}" onclick="addWallet(this.dataset.w)">${w==='Other'?'➕ Other':w}</button>`).join('')+'</div>'}
+function addWallet(w){let name=w;
+ if(w==='Other'){name=(prompt('വാലറ്റിന്റെ പേര്:')||'').trim();if(!name)return}
+ const has=n=>D.acc.some(a=>a.name.toLowerCase()===n.toLowerCase());
+ if(has(name))name=name+' Wallet';if(has(name))return toast('ഈ പേരിൽ അക്കൗണ്ട് ഉണ്ട്');
+ const r=prompt(name+' — ഇപ്പോഴത്തെ ബാലൻസ് (₹):','0');if(r===null)return;
+ D.acc.push({id:Date.now(),name,group:'wallet',open:parseFloat(r)||0,kw:WKW[w]||'',u:Date.now()});save();render();toast('വാലറ്റ് ചേർത്തു ✔')}
 function delAcc(id){if(D.tx.some(t=>t.acc===id||t.to===id))return toast('ഇടപാടുകൾ ഉള്ള അക്കൗണ്ട് ഡിലീറ്റ് ചെയ്യാനാവില്ല');
  if(confirm('ഡിലീറ്റ് ചെയ്യണോ?')){tomb(id);D.acc=D.acc.filter(a=>a.id!==id);save();render()}}
 
@@ -687,13 +745,19 @@ function reSave(){const r=D.rec.find(x=>x.id===reId);if(!r)return reClose();
   r.count=c;r.cat=$('reC').value}
  r.name=name;r.amt=amt;r.acc=+$('reA').value;r.u=Date.now();reClose();processRec();save();render();toast('മാറ്റം സേവ് ചെയ്തു ✔')}
 function delRec(id){if(confirm('ഡിലീറ്റ് ചെയ്യണോ? (മുൻപ് ചേർന്ന ഇടപാടുകൾ നിലനിൽക്കും)')){tomb(id);D.rec=D.rec.filter(r=>r.id!==id);save();render()}}
-function emiCard(m){const l=D.rec.filter(r=>r.kind==='emi'),A=D.acc.filter(a=>a.group!=='emi');
- const left=l.reduce((t,r)=>t+r.total-Math.min(r.total,r.amt*r.done),0);
+let emiTab='act';
+function emiSet(t){emiTab=t;render()}
+const emiDone=r=>!!(r.count&&r.done>=r.count);
+function emiCard(m){const all=D.rec.filter(r=>r.kind==='emi'),A=D.acc.filter(a=>a.group!=='emi');
+ const act=all.filter(r=>!emiDone(r)),fin=all.filter(emiDone),fv=emiTab==='fin',l=fv?fin:act;
+ const left=act.reduce((t,r)=>t+r.total-Math.min(r.total,r.amt*r.done),0);
+ const sb=(on,c)=>on?`background:${c};color:#fff`:'';
  return `<div class="card" style="border-top:5px solid ${m.c}"><div class="ghead"><h3>${m.ic} ${m.n}</h3><button class="add" onclick="$('emiForm').style.display='block'">+ ചേർക്കൂ</button></div>
  <div style="color:${m.c};font-weight:700">ആകെ ബാക്കി: ${inr(left)}</div><small style="color:var(--mute)">ഓരോ മാസവും EMI ഒരു ചെലവ് എൻട്രിയായി തനിയെ ചേരും (ഇരട്ടിക്കില്ല).${pendingMonth('emi')?' ഈ മാസം ഇനി: <b>'+inr(pendingMonth('emi'))+'</b>':''}</small>
+ <div class="seg" style="margin:10px 0 2px"><button type="button" style="${sb(!fv,'#f59e0b')}" onclick="emiSet('act')">⏳ നടക്കുന്നവ (${act.length})</button><button type="button" style="${sb(fv,'#059669')}" onclick="emiSet('fin')">✔ പൂർത്തിയായവ (${fin.length})</button></div>
  <div id="emiForm" style="display:none"><input id="eN" placeholder="EMI പേര്" list="dlNotes" onfocus="fillDL()"><input id="eT" type="number" placeholder="ആകെ തുക ₹ (ഒഴിച്ചിട്ടാൽ തനിയെ)"><input id="eM" type="number" placeholder="മാസത്തവണ ₹"><small>തുടങ്ങുന്ന തീയതി</small><input id="eS" type="date"><small>അവസാന തീയതി</small><input id="eE" type="date"><select id="eA">${A.map(a=>`<option value="${a.id}">${esc(a.name)} ${GROUPS[a.group].ic}</option>`).join('')}</select><button class="btn" onclick="addEmi()">EMI സേവ് ചെയ്യുക</button></div>
- ${l.map(r=>{const paid=Math.min(r.total,r.amt*r.done),pct=Math.round(paid/r.total*100),nx=r.done<r.count?addMonths(r.start,r.done):null;
-  return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="ghead"><b>${esc(r.name)}</b><span style="display:flex;align-items:center"><button class="ib ed" aria-label="Edit" onclick="openRecEdit(${r.id})">${PEN}</button><button class="del" onclick="delRec(${r.id})">×</button></span></div><small style="color:var(--mute)">${inr(r.amt)}/മാസം · ${esc(accById(r.acc)?.name||'?')} · ${r.done}/${r.count} മാസം${nx?' · അടുത്തത് '+fd(nx):' · ✔ കഴിഞ്ഞു'}</small><div style="height:8px;background:#fef3c7;border-radius:6px;margin:6px 0"><div style="width:${pct}%;height:100%;background:#f59e0b;border-radius:6px"></div></div><small>അടച്ചത് ${inr(paid)} · ബാക്കി ${inr(r.total-paid)}</small></div>`}).join('')||'<div class="empty">ഒന്നുമില്ല</div>'}</div>`}
+ ${l.map(r=>{const paid=Math.min(r.total,r.amt*r.done),pct=r.total?Math.round(paid/r.total*100):100,nx=r.done<r.count?addMonths(r.start,r.done):null,lastD=addMonths(r.start,Math.max(0,r.count-1));
+  return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="ghead"><b>${esc(r.name)}</b><span style="display:flex;align-items:center"><button class="ib ed" aria-label="Edit" onclick="openRecEdit(${r.id})">${PEN}</button><button class="del" onclick="delRec(${r.id})">×</button></span></div><small style="color:var(--mute)">${inr(r.amt)}/മാസം · ${esc(accById(r.acc)?.name||'?')} · ${r.done}/${r.count} മാസം${fv?' · ✔ പൂർത്തിയായി '+fd(lastD):nx?' · അടുത്തത് '+fd(nx):''}</small><div style="height:8px;background:${fv?'#d1fae5':'#fef3c7'};border-radius:6px;margin:6px 0"><div style="width:${pct}%;height:100%;background:${fv?'#059669':'#f59e0b'};border-radius:6px"></div></div><small>അടച്ചത് ${inr(paid)}${fv?'':' · ബാക്കി '+inr(r.total-paid)}</small></div>`}).join('')||`<div class="empty">${fv?'പൂർത്തിയായ EMI ഒന്നുമില്ല':'ഒന്നുമില്ല'}</div>`}</div>`}
 function pendingMonth(kind){const m=mk(0);return D.rec.filter(r=>r.kind===kind).reduce((s,r)=>{if(r.count&&r.done>=r.count)return s;const d=addMonths(r.start,r.done*(r.freq==='yearly'?12:1));return s+(mOf(d)===m&&(!r.end||d<=r.end)?r.amt:0)},0)}
 function addRec(){const name=$('rN').value.trim(),amt=+$('rM').value,st=$('rS').value;if(!name||!amt||!st)return toast('പേര്, തുക, തീയതി നൽകൂ');
  D.rec.push({id:Date.now(),kind:'auto',name,amt,acc:+$('rA').value,cat:$('rC').value,freq:$('rF').value,start:st,count:+$('rK').value||null,done:0});
@@ -862,15 +926,16 @@ function dfOpen(){DFM=1;dfDraw();$('dfmodal').style.display='flex'}
 function dfClose(){$('dfmodal').style.display='none'}
 function dfMode(m){DFM=m;dfDraw()}
 function dfEnt(t){const ms=Math.floor(t.id/1000);if(!(ms>1.5e12&&ms<=Date.now()+864e5))return '';const d=new Date(ms);return 'ചേർത്തത് '+fd(f(d))+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function dfOk(ids){D.nd=D.nd||[];String(ids).split(',').forEach(x=>{x=+x;if(!D.nd.includes(x))D.nd.push(x)});save();dfDraw();toast('ലിസ്റ്റിൽ നിന്ന് ഒഴിവാക്കി ✔')}
 function dfDel(id){delTx(id);dfDraw()}
 function dfDraw(){
  const g={};D.tx.forEach(t=>{if(/\(auto\)\s*$/.test(t.note||''))return;
   const k=t.type+'|'+Number(t.amt)+(t.type==='transfer'?'|'+t.acc+'>'+t.to:'')+(DFM===1?'|'+t.date:'');(g[k]=g[k]||[]).push(t)});
- const gs=Object.values(g).filter(a=>a.length>1).sort((a,b)=>b[0].date.localeCompare(a[0].date)||Number(b[0].amt)-Number(a[0].amt));
+ const nd=new Set(D.nd||[]);const gs=Object.values(g).filter(a=>a.length>1&&!a.every(t=>nd.has(t.id))).sort((a,b)=>b[0].date.localeCompare(a[0].date)||Number(b[0].amt)-Number(a[0].amt));
  $('dfM1').className='btn'+(DFM===1?'':' sec');$('dfM2').className='btn'+(DFM===2?'':' sec');
  const n=gs.reduce((s,a)=>s+a.length,0);
- $('dfSum').textContent=gs.length?gs.length+' ഗ്രൂപ്പ് · '+n+' എൻട്രി — ഒഴിവാക്കേണ്ടത് × അമർത്തി ഡിലീറ്റ് ചെയ്യൂ (Undo കിട്ടും)':'';
- $('dfList').innerHTML=gs.map(a=>`<div style="border:1.5px solid #f59e0b;border-radius:12px;padding:6px 8px;margin-top:8px"><div style="font-weight:700;color:#b45309;margin-bottom:2px">${inr(a[0].amt)} · ${a.length} എൻട്രി</div>`+
+ $('dfSum').textContent=gs.length?gs.length+' ഗ്രൂപ്പ് · '+n+' എൻട്രി — ഡ്യൂപ്ലിക്കേറ്റ് ആണെങ്കിൽ × അമർത്തി ഡിലീറ്റ് ചെയ്യൂ; അല്ലെങ്കിൽ "ഡ്യൂപ്ലിക്കേറ്റ് അല്ല" അമർത്തിയാൽ ലിസ്റ്റിൽ നിന്ന് മാറും':'';
+ $('dfList').innerHTML=gs.map(a=>`<div style="border:1.5px solid #f59e0b;border-radius:12px;padding:6px 8px;margin-top:8px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px"><span style="font-weight:700;color:#b45309">${inr(a[0].amt)} · ${a.length} എൻട്രി</span><button type="button" class="chip" style="border:0;background:#d1fae5;color:#047857;cursor:pointer" onclick="dfOk('${a.map(t=>t.id).join(',')}')">✔ ഡ്യൂപ്ലിക്കേറ്റ് അല്ല</button></div>`+
   a.map(t=>txRow(t).replace(/<button class="ib ed"[\s\S]*?<\/button>/,'').replace(/delTx\((\d+)\)/,'dfDel($1)').replace('</small>',(dfEnt(t)?'<br>'+dfEnt(t):'')+'</small>')).join('')+`</div>`).join('')||'<div class="empty">ഡ്യൂപ്ലിക്കേറ്റ് ഒന്നുമില്ല ✔</div>'}
 function txInfo(id){const t=D.tx.find(x=>x.id===id);if(!t)return toast('\u0d0e\u0d7b\u0d1f\u0d4d\u0d30\u0d3f \u0d15\u0d23\u0d4d\u0d1f\u0d46\u0d24\u0d4d\u0d24\u0d3e\u0d28\u0d3e\u0d2f\u0d3f\u0d32\u0d4d\u0d32');
  const ms=Math.floor(t.id/1000),ok=ms>1.5e12&&ms<=Date.now()+864e5,d=new Date(ms);
@@ -892,10 +957,7 @@ function ssView(i){const me=SS.rows[i],r=me&&me.dupRef,j=r?SS.rows.indexOf(r):-1
  toast('വരി #'+(j+1)+' ഇതാ')}
 let LASTIMP=null;
 function impDone(ids,prev,n){LASTIMP={ids,prev};
- let b=$('undoBar');if(!b){b=document.createElement('div');b.id='undoBar';b.style.cssText='position:fixed;left:12px;right:12px;bottom:90px;z-index:9999;background:#1e1b4b;color:#fff;border-radius:14px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:14px';document.body.appendChild(b)}
- b.innerHTML='<span>✔ '+n+' എൻട്രി സേവ് ചെയ്തു</span><button style="border:0;background:#fff;color:#b91c1c;font-weight:700;border-radius:10px;padding:8px 12px;flex:none">↩ ഇമ്പോർട്ട് തിരിച്ചെടുക്കൂ</button>';
- b.style.display='flex';clearTimeout(undoTimer);undoTimer=setTimeout(()=>{b.style.display='none'},15000);
- b.querySelector('button').onclick=()=>{clearTimeout(undoTimer);b.style.display='none';impUndo()}}
+ undoShow('✔ '+n+' എൻട്രി സേവ് ചെയ്തു','↩ ഇമ്പോർട്ട് തിരിച്ചെടുക്കൂ',8000,impUndo)}
 function impUndo(){const L=LASTIMP;if(!L)return;
  L.ids.forEach(id=>tomb(id));D.tx=D.tx.filter(x=>!L.ids.includes(x.id));
  Object.keys(L.prev).forEach(k=>{if(L.prev[k]===undefined)delete D.map[k];else D.map[k]=L.prev[k]});
@@ -934,7 +996,7 @@ function closeKw(){$('kwmodal').style.display='none'}
 function saveKw(){const v=$('kwIn').value.trim();
  if(kwKind==='cat'){D.ckw=D.ckw||{};D.ckw[String(kwKey).toLowerCase()]=v}else{const a=accById(kwKey);if(a){a.kw=v;a.u=Date.now()}}
  save();closeKw();render();toast('Keywords സേവ് ചെയ്തു ✔')}
-const APP_VERSION='1.9';
+const APP_VERSION='2.0';
 const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLScjyB3pOn3Oo499jXxJNx5IoG41B7qxKh0dT--g0bhn0s7b4w/viewform?usp=publish-editor';
 function openFeedback(){if(!FEEDBACK_URL)return toast('ഫീഡ്ബാക്ക് ലിങ്ക് ഇതുവരെ ചേർത്തിട്ടില്ല');window.open(FEEDBACK_URL,'_blank','noopener')}
 let payCard=0;
@@ -1292,7 +1354,19 @@ Keywords (കോമ ഇട്ട്)¦Keywords (comma separated)
 മാസത്തവണ ₹¦Monthly instalment ₹
 ആകെ തുക ₹¦Total amount ₹
 മാറ്റം സേവ് ചെയ്തു ✔¦Changes saved ✔
-മാറ്റം ഇനി വരുന്ന എൻട്രികൾക്കാണ് ബാധകം; മുൻപ് ചേർന്ന ഇടപാടുകൾ മാറില്ല. (തുടങ്ങുന്ന തീയതി ഇവിടെ മാറ്റാനാകില്ല.)¦Changes apply to future entries only; past transactions stay as they are. (Start date can't be changed here.)`;
+മാറ്റം ഇനി വരുന്ന എൻട്രികൾക്കാണ് ബാധകം; മുൻപ് ചേർന്ന ഇടപാടുകൾ മാറില്ല. (തുടങ്ങുന്ന തീയതി ഇവിടെ മാറ്റാനാകില്ല.)¦Changes apply to future entries only; past transactions stay as they are. (Start date can't be changed here.)
+വേഗത്തിൽ ചേർക്കാൻ ഒന്ന് തൊടൂ:¦Tap one to add quickly:
+വാലറ്റ് / Wallets¦Wallets
+വാലറ്റ് ചേർത്തു ✔¦Wallet added ✔
+വാലറ്റിന്റെ പേര്:¦Wallet name:
+നടക്കുന്നവ¦Ongoing
+പൂർത്തിയായവ¦Completed
+പൂർത്തിയായി¦Completed on
+പൂർത്തിയായ EMI ഒന്നുമില്ല¦No completed EMIs
+ഏറ്റവും പുതിയ എല്ലാ ഇടപാടുകളും · ✎ അമർത്തി മാറ്റാം¦All latest transactions · tap ✎ to edit
+കൂടുതൽ കാണിക്കൂ¦Show more
+ഭാഷ തിരഞ്ഞെടുത്ത് OK അമർത്തൂ¦Choose a language and press OK
+പുറത്തുകടക്കാൻ ഒരിക്കൽ കൂടി Back അമർത്തൂ¦Press Back again to exit`;
 const I18N_EN=``;
 const I18N_EX=`ജനു¦Jan
 ഫെബ്¦Feb
@@ -1432,8 +1506,8 @@ function ssMatchAll(){
 }
 function ssMatch(){ssMatchAll()}
 function ssEdit(i){const r=SS.rows[i];if(!r)return;const was=r.dup;ssMatchAll();if(r.dup!==was)r.on=!r.dup&&(SS.mode==='transfer'||!r.income);ssDraw()}
-function ssGlobalCh(){SS.rows.forEach(r=>{r.f=0;r.t=0});ssRematch()}
-function ssRowAcc(i,k,v){const r=SS.rows[i];if(!r)return;r[k]=+v;ssMatchAll();r.on=!r.dup;ssDraw()}
+function ssGlobalCh(){SS.rows.forEach(r=>{r.f=0;r.t=0;r.a=0});ssRematch()}
+function ssRowAcc(i,k,v){const r=SS.rows[i];if(!r)return;r[k]=+v;ssMatchAll();r.on=!r.dup&&(SS.mode==='transfer'||!r.income||k==='a'&&r.on);ssDraw()}
 function ssAccSel(i,k,val){return '<select onchange="ssRowAcc('+i+',\''+k+'\',this.value)" style="flex:1;min-width:0;margin:0;padding:10px 4px;font-size:13px">'+D.acc.filter(a=>a.group!=='emi').map(a=>'<option value="'+a.id+'"'+(a.id===val?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select>'}
 function ssRematch(){ssMatchAll();SS.rows.forEach(r=>{r.on=!r.dup&&(SS.mode==='transfer'||!r.income)});ssDraw()}
 function ssMode(m){if(SS.busy)return toast('വായിക്കുന്നു… കാത്തിരിക്കൂ');SS.mode=m;const t=m==='transfer';
@@ -1451,6 +1525,7 @@ function ssDraw(){const b=$('ssRows');
 <input type="number" inputmode="decimal" value="${r.amt}" oninput="SS.rows[${i}].amt=+this.value" onchange="ssEdit(${i})" style="width:92px;flex:none;margin:0"></div>
 <div style="display:flex;gap:6px;margin-top:6px"><input type="date" value="${r.date}" max="${todayStr()}" onchange="SS.rows[${i}].date=this.value;ssEdit(${i})" style="flex:1.4;min-width:0;margin:0;padding:10px 6px;font-size:14px${r.noDate?';border-color:#f59e0b':''}">
 ${SS.mode==='transfer'?`<span style="flex:1"></span>`:`<select onchange="SS.rows[${i}].cat=this.value" style="flex:1;min-width:0;margin:0;padding:10px 6px;font-size:14px">${ssCatOpts(r)}</select>`}<button type="button" title="Delete" onclick="ssDelRow(${i})" style="flex:none;border:0;border-radius:10px;background:#fee2e2;color:#b91c1c;padding:0 8px;font-size:16px">🗑</button></div>
+${SS.mode==='transfer'?'':'<div style="display:flex;gap:6px;margin-top:6px;align-items:center"><small style="flex:none;margin:0">🏦</small>'+ssAccSel(i,'a',r.a||+$('ssAcc').value)+'</div>'}
 ${SS.mode==='transfer'?'<div style="display:flex;gap:6px;margin-top:6px;align-items:center">'+ssAccSel(i,'f',r.f||+$('ssAcc').value)+'<span>→</span>'+ssAccSel(i,'t',r.t||+$('ssTo').value)+'</div>':''}${(r.income&&SS.mode!=='transfer')?'<small style="color:#059669">⬇ വരവ് / income</small> ':''}${r.dup?'<small style="color:#b45309">⚠ ഇതേ തുക+തീയതി ഇതിനകം ഉണ്ട്'+(r.dupNote?' ('+esc(r.dupNote)+')':'')+'</small> '+((r.mid||r.dupRef)?'<button type="button" class="chip" style="border:0;cursor:pointer" onclick="event.stopPropagation();'+(r.mid?'txInfo('+r.mid+')':'ssView('+i+')')+'">👁 കാണൂ</button>':''):''}${(!r.dup&&r.near)?'<small style="color:#b45309">⚠ ഇതേ തുക '+fd(r.near.date)+'-ൽ ഉണ്ട്'+(r.near.note?' ('+esc(r.near.note)+')':'')+'</small> <button type="button" class="chip" style="border:0;cursor:pointer" onclick="event.stopPropagation();txInfo('+r.near.id+')">👁 കാണൂ</button>':''}${r.noDate?'<small style="color:#b45309">⚠ തീയതി ഒത്തുനോക്കൂ</small>':''}${r.chk?`<small style="color:#b45309">⚠ </small><button type="button" class="chip" style="border:0" onclick="ssCut(${i})">✂ ആദ്യ അക്കം കളയൂ</button>`:''}
 </div>`).join('');
  $('ssSave').style.display=SS.rows.length?'':'none';$('ssDelAll').style.display=SS.rows.length?'':'none';
@@ -1529,7 +1604,7 @@ function ssSave(){const acc=+$('ssAcc').value;if(!acc)return toast('അക്ക
  for(const r of rows){const ty=r.income?'income':'expense';const emo=PMEMO[r.cat]||null;ensureCat(r.cat,emo,ty);
   const note=String(r.name).trim();
   if(note.length>=2&&!/^other/i.test(r.cat)){const k=note.toLowerCase();if(!(k in prev))prev[k]=D.map[k];D.map[k]=r.cat}
-  const nid=base+(++n);ids.push(nid);D.tx.unshift({id:nid,type:ty,amt:r.amt,cat:r.cat,acc,to:0,date:r.date,note});
+  const nid=base+(++n);ids.push(nid);D.tx.unshift({id:nid,type:ty,amt:r.amt,cat:r.cat,acc:r.a||acc,to:0,date:r.date,note});
  }
  D.tx.sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.id-a.id);save();
  SS.rows=[];$('ssmodal').style.display='none';render();impDone(ids,prev,n)}
