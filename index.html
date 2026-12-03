@@ -530,7 +530,7 @@ function render(){
   const list=D.acc.filter(a=>a.group===g);const liab=g==='card'||g==='emi';
   const total=list.reduce((s,a)=>s+balance(a),0);
   return `<div class="card" style="border-top:5px solid ${m.c}"><div class="ghead"><h3>${m.ic} ${m.n}</h3><button class="add" onclick="addAcc('${g}')">+ ചേർക്കൂ</button></div>
-  ${g==='wallet'?walletChips():''}${g==='card'?cardTotals(list):`<div style="color:${m.c};font-weight:700;margin-bottom:4px">${liab?'ആകെ കുടിശ്ശിക: '+inr(-total):'ആകെ: '+inr(total)}</div>`}
+  ${g==='card'?cardTotals(list):`<div style="color:${m.c};font-weight:700;margin-bottom:4px">${liab?'ആകെ കുടിശ്ശിക: '+inr(-total):'ആകെ: '+inr(total)}</div>`}
   ${list.map(a=>{const b=balance(a);return `<div class="row" style="cursor:pointer" onclick="openAccTx(${a.id})"><div class="dot" style="background:${m.c}">${m.ic}</div><div class="grow"><b>${esc(a.name)}</b>${g==='card'&&a.sd&&a.dd?'':`<small>${liab?'കുടിശ്ശിക':'ബാലൻസ്'}</small>`}</div>${g==='card'&&a.sd&&a.dd?'':`<div class="amt" style="color:${liab?(b<0?'var(--exp)':'var(--inc)'):(b<0?'var(--exp)':'var(--ink)')}">${inr(liab?-b:b)}</div>`}<button class="del" onclick="event.stopPropagation();delAcc(${a.id})">×</button></div>${g==='card'?cardHtml(a):''}`}).join('')||'<div class="empty">ഒന്നുമില്ല</div>'}</div>`}).join('')+autoCard();renderReports();renderBudget();drawSettings()}
 
 function addAcc(g){
