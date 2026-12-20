@@ -303,6 +303,7 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
 
 <script>
 const $=id=>document.getElementById(id);
+var stOff=0,_stTitle=null;
 const GROUPS={bank:{n:'ബാങ്ക് / Banks',ic:'🏦',c:'#2563eb'},card:{n:'കാർഡ് / Cards',ic:'💳',c:'#ef4444'},emi:{n:'EMI',ic:'📆',c:'#f59e0b'},cash:{n:'കയ്യിലെ പണം / Cash in hand',ic:'💵',c:'#059669'},wallet:{n:'വാലറ്റ് / Wallets',ic:'👛',c:'#7c3aed'}};
 const GO=g=>g==='cash'?0:g==='wallet'?1:2;
 const CATS=['ഭക്ഷണം','യാത്ര','ഷോപ്പിംഗ്','ബില്ലുകൾ','ആരോഗ്യം','വിനോദം','വിദ്യാഭ്യാസം','വാടക','ശമ്പളം','മറ്റുള്ളവ'];
@@ -1600,7 +1601,7 @@ function loadPdfJs(){if(window.pdfjsLib)return Promise.resolve();
   sc.onload=async()=>{const W='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
    try{const r=await fetch(W);const bl=await r.blob();pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(bl)}catch(e){pdfjsLib.GlobalWorkerOptions.workerSrc=W}ok()};
   sc.onerror=()=>{_pdfP=null;no(new Error('PDF ലൈബ്രറി ലോഡ് ആയില്ല'))};document.head.appendChild(sc)}))}
-const isPdf=fl=>fl.type==='application/pdf'||/\.pdf$/i.test(fl.name||'');
+function isPdf(fl){return fl.type==='application/pdf'||/\.pdf$/i.test(fl.name||'')}
 async function ssPdfOpen(file){await loadPdfJs();const buf=await file.arrayBuffer();let pw;
  for(let n=0;;n++){try{return await pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0)),password:pw}).promise}
   catch(e){if(e&&e.name==='PasswordException'){const p=prompt(n?'പാസ്‌വേഡ് തെറ്റാണ്. വീണ്ടും നൽകൂ / Wrong password, try again':'ഈ PDF-ന് പാസ്‌വേഡ് ഉണ്ട്. നൽകൂ / This PDF is password protected');if(p===null)throw new Error('PDF പാസ്‌വേഡ് നൽകിയില്ല');pw=p;continue}throw e}}}
@@ -1657,7 +1658,7 @@ async function ssRun(files){files=[...(files||[])];if(!files.length||SS.busy)ret
  }catch(e){msg(/പാസ്‌വേഡ്/.test(e.message||'')?'⚠ '+e.message:'⚠ വായിക്കാൻ പറ്റിയില്ല. ഇന്റർനെറ്റ് ഉള്ളപ്പോൾ ഒരു തവണ ശ്രമിക്കൂ. ('+(e.message||e)+')')}
  finally{try{worker&&await worker.terminate()}catch(e){}SS.busy=false;$('ssTo').disabled=false;$('ssAcc').disabled=false;$('ssFile').disabled=false;$('ssFile').value=''}}
 /* ---------- Name map (aliases for imported names) ---------- */
-const alKey=s=>String(s||'').toLowerCase().replace(/[^a-z0-9\u0D00-\u0D7F]+/g,' ').trim();
+function alKey(s){return String(s||'').toLowerCase().replace(/[^a-z0-9\u0D00-\u0D7F]+/g,' ').trim()}
 function aliasFor(name){const k=alKey(name);if(!k)return null;const A=D.alias||{};
  if(A[k]&&!A[k].d)return A[k];
  let best=null;for(const x in A){const e=A[x];if(!e||e.d||x.length<4)continue;if((' '+k+' ').includes(' '+x+' ')&&(!best||x.length>best.k.length))best={k:x,e}}
@@ -1678,8 +1679,7 @@ function aliasLearn(i){const r=SS.rows[i];if(!r||!r.raw||!alKey(r.raw))return;co
  r.aliased=1;r.aliasTo=to;if(cat)r.aliasCat=cat;ssDraw();toast('പേര് മാപ്പ് സേവ് ചെയ്തു ✔')}
 
 /* ---------- Monthly statement (PDF via the browser's Save as PDF) ---------- */
-let stOff=0,_stTitle=null;
-const stTx=o=>{const m=mk(o);return D.tx.filter(t=>mOf(t.date)===m).sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id)};
+function stTx(o){const m=mk(o);return D.tx.filter(t=>mOf(t.date)===m).sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id)}
 function stGo(d){stOff=Math.max(-36,Math.min(0,stOff+d));drawStmt()}
 function drawStmt(){const b=$('stInfo');if(!b)return;const L=stTx(stOff);let i=0,e=0;
  L.forEach(t=>{if(t.type==='income')i+=t.amt;else if(t.type==='expense')e+=t.amt});
