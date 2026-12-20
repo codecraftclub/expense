@@ -106,7 +106,7 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
   <div class="card"><div id="sMon" style="text-align:center;font-size:13px;color:var(--mute);margin:0 0 8px"></div><div class="sum">
     <div class="s1">വരവ് / Income<b id="sInc">₹0</b></div>
     <div class="s2">ചെലവ് / Expense<b id="sExp">₹0</b></div>
-    <div class="s3">ബാലൻസ്<b id="sBal">₹0</b></div></div></div>
+    <div class="s3">മിച്ചം<b id="sBal">₹0</b></div></div><div id="sTot" style="margin-top:12px;padding:10px 12px;border-radius:14px;background:#f5f3ff;font-size:13px;line-height:1.7"></div></div>
   <div class="card" style="text-align:center">
     <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><textarea id="voiceText" rows="3" style="flex:1;min-width:0;margin:0" placeholder="ഫോർമാറ്റ്: വിവരം + തുക + അക്കൗണ്ട്&#10;ഒന്നിലധികം ഉണ്ടെങ്കിൽ കോമ (,) ഇടൂ&#10;വരവ് ആണെങ്കിൽ വരവ് എന്ന വാക്ക് ചേർക്കൂ"></textarea><button class="mic" id="mic" style="width:68px;height:68px;margin:0;flex:none" onclick="toggleMic()"><svg style="width:36px;height:36px" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button></div>
     <div id="vSug" style="text-align:left"></div>
@@ -548,7 +548,10 @@ function render(){
  $('today').textContent=new Date().toLocaleDateString(UIL(),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const cm0=mk(0),inc=D.tx.filter(t=>t.type==='income'&&mOf(t.date)===cm0).reduce((s,t)=>s+t.amt,0),exp=D.tx.filter(t=>t.type==='expense'&&mOf(t.date)===cm0).reduce((s,t)=>s+t.amt,0);
  $('sInc').textContent=inr(inc);$('sExp').textContent=inr(exp);
- $('sBal').textContent=inr(inc-exp);$('sMon').textContent='📅 '+periodLabel(0);
+ $('sBal').textContent=inr(inc-exp);
+ {const grp=gs=>D.acc.filter(a=>gs.includes(a.group)).reduce((q,a)=>q+balance(a),0),cashT=grp(['bank','cash','wallet']);let bilT=0,curT=0;D.acc.filter(a=>a.group==='card').forEach(a=>{const x=cardAmts(a);if(x){bilT+=x.billed;curT+=x.cy}else curT+=Math.max(0,-balance(a))});
+  $('sTot').innerHTML='<div style="display:flex;justify-content:space-between;gap:8px"><span>💰 ആകെ ബാലൻസ് <small style="color:var(--mute)">(ബാങ്ക് + ക്യാഷ് + വാലറ്റ്)</small></span><b style="color:'+(cashT<0?'var(--exp)':'var(--ink)')+'">'+inr(cashT)+'</b></div>'+
+   ((bilT||curT)?'<div style="display:flex;justify-content:space-between;gap:8px;margin-top:4px"><span>🧾 ബിൽഡ് കുടിശ്ശിക <small style="color:var(--mute)">(ബിൽ വന്നത്)</small></span><b style="color:var(--exp)">'+inr(bilT)+'</b></div><div style="display:flex;justify-content:space-between;gap:8px"><span>💳 നിലവിലുള്ള കുടിശ്ശിക <small style="color:var(--mute)">(അടുത്ത ബില്ലിൽ വരുന്നത്)</small></span><b style="color:var(--exp)">'+inr(curT)+'</b></div>':'')}$('sMon').textContent='📅 '+periodLabel(0);
  $('recent').innerHTML=D.tx.slice(0,5).map(txRow).join('')||'<div class="empty">ഇടപാടുകൾ ഒന്നുമില്ല</div>';
  $('txMon').innerHTML=txMonBar();$('txMon').style.display=(txQ||recentView)?'none':'';$('txList').innerHTML=listView();
  fillSelects();syncDate();
@@ -887,7 +890,7 @@ let amId=0;
 function saveAccKw(){const a=accById(amId);if(!a)return;a.kw=$('amKw').value.trim();a.u=Date.now();save();toast('Keywords സേവ് ചെയ്തു ✔')}
 let accOff=0;function accGo(d){accOff=Math.max(-60,Math.min(12,accOff+d));openAccTx(amId,1)}
 function openAccTx(id,keep){const a=accById(id);if(!a)return;if(!keep||amId!==id)accOff=0;amId=id;
- let l=D.tx.filter(t=>t.acc==id||(t.type==='transfer'&&t.to==id));let ex=0,inc=0;
+ let l=D.tx.filter(t=>t.acc==id||(t.type==='transfer'&&t.to==id));let ex=0,inc=0,tro=0,tri=0;
  $('amTitle').textContent=GROUPS[a.group].ic+' '+a.name;
  const cyc=a.group==='card'&&a.sd>0,groups=[];let curG=null,plain='';
  const cyS=d=>{const p=String(d).split('-'),y=+p[0],m=+p[1]-1;let s=dOf(y,m,a.sd);if(a.sx?String(d)>=f(s):String(d)>f(s))s=dOf(y,m+1,a.sd);return f(s)};
@@ -895,11 +898,11 @@ function openAccTx(id,keep){const a=accById(id);if(!a)return;if(!keep||amId!==id
  if(cyc){const cu=cyS(todayStr()).split('-');const bd=dOf(+cu[0],+cu[1]-1+accOff,a.sd);tgt=f(bd);l=l.filter(t=>cyS(t.date)===tgt);
   const pb=dOf(bd.getFullYear(),bd.getMonth()-1,a.sd),sd0=new Date(pb.getFullYear(),pb.getMonth(),pb.getDate()+(a.sx?0:1));barL='💳 '+fd(f(sd0))+' → '+fd(cutD(a,bd))}
  else{l=l.filter(t=>mOf(t.date)===mk(accOff));barL=periodLabel(accOff)}
- l.forEach(t=>{const inn=(t.type==='income'&&t.acc==id)||(t.type==='transfer'&&t.to==id&&t.acc!=id);inn?inc+=t.amt:ex+=t.amt;
+ l.forEach(t=>{const inn=(t.type==='income'&&t.acc==id)||(t.type==='transfer'&&t.to==id&&t.acc!=id),isT=t.type==='transfer';if(isT){inn?tri+=t.amt:tro+=t.amt}else if(inn)inc+=t.amt;else ex+=t.amt;
   const m=t.type==='transfer'?{ic:'⇄',c:'#2563eb'}:catMeta(t.cat);
   const ttl=t.type==='transfer'?(inn?'← '+esc(accById(t.acc)?.name||'?'):'→ '+esc(accById(t.to)?.name||'?')):esc(t.cat);
-  const h=`<div class="row"><div class="dot" style="background:${m.c}">${m.ic}</div><div class="grow"><b>${ttl}</b><small>${fd(t.date)}${t.note?' · '+esc(t.note):''}</small></div><div class="amt ${inn?'income':'expense'}">${inn?'+':'−'}${inr(t.amt)}</div><button class="del" onclick="accDel(${t.id})">×</button></div>`;
-  if(cyc){const k=cyS(t.date);if(!curG||curG.k!==k){curG={k,ex:0,inc:0,h:''};groups.push(curG)}inn?curG.inc+=t.amt:curG.ex+=t.amt;curG.h+=h}else plain+=h});
+  const h=`<div class="row"><div class="dot" style="background:${m.c}">${m.ic}</div><div class="grow"><b>${ttl}</b><small>${fd(t.date)}${t.note?' · '+esc(t.note):''}</small></div><div class="amt ${isT?'transfer':inn?'income':'expense'}">${inn?'+':'−'}${inr(t.amt)}</div><button class="del" onclick="accDel(${t.id})">×</button></div>`;
+  if(cyc){const k=cyS(t.date);if(!curG||curG.k!==k){curG={k,ex:0,inc:0,h:''};groups.push(curG)}if(inn)curG.inc+=t.amt;else if(!isT)curG.ex+=t.amt;curG.h+=h}else plain+=h});
  if(cyc&&!groups.length)groups.push({k:tgt,ex:0,inc:0,h:''});
  let html=plain;
  if(cyc){html=groups.map(g=>{const sp=g.k.split('-'),S=new Date(+sp[0],+sp[1]-1,+sp[2]),P=dOf(S.getFullYear(),S.getMonth()-1,a.sd),st=new Date(P.getFullYear(),P.getMonth(),P.getDate()+(a.sx?0:1));
@@ -908,7 +911,7 @@ function openAccTx(id,keep){const a=accById(id);if(!a)return;if(!keep||amId!==id
  const nb='border:0;background:#f1f3f9;color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:18px;padding:0;flex:none';
  const bar=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px"><button type="button" aria-label="Previous" style="${nb}" onclick="accGo(-1)" ${accOff<=-60?'disabled':''}>‹</button><b style="font-size:15px;text-align:center">${barL}${accOff===0?'':' <button type="button" onclick="accGo(-accOff)" style="border:0;background:#eef2ff;color:#4338ca;border-radius:10px;padding:2px 8px;font-size:12px;margin-left:6px">'+'ഈ മാസം'+'</button>'}</b><button type="button" aria-label="Next" style="${nb}" onclick="accGo(1)" ${accOff>=12?'disabled':''}>›</button></div>`;
  $('amList').innerHTML=bar+(html||'<div class="empty">ഈ മാസം ഇടപാടുകൾ ഒന്നുമില്ല</div>');
- $('amSum').innerHTML=`ചെലവ്/പോയത്: <b class="expense">${inr(ex)}</b> · വരവ്/വന്നത്: <b class="income">${inr(inc)}</b>`;
+ $('amSum').innerHTML=`ചെലവ്: <b class="expense">${inr(ex)}</b> · വരവ്: <b class="income">${inr(inc)}</b>`+((tro||tri)?`<br>⇄ ട്രാൻസ്ഫർ (ചെലവല്ല): പോയത് <b class="transfer">${inr(tro)}</b> · വന്നത് <b class="transfer">${inr(tri)}</b>`:'');
  $('amodal').style.display='flex'}
 function accDel(id){delTx(id);openAccTx(amId,1)}
 function closeAcc(){$('amodal').style.display='none'}
@@ -1143,6 +1146,7 @@ const I18N=`+ അമർത്തി ഏത് അക്കൗണ്ടിലേ�
 വരവ് / Income¦Income
 ചെലവ് / Expense¦Expense
 ബാലൻസ്¦Balance
+മിച്ചം¦Net
 മൈക്ക് അമർത്തി പറയൂ¦Tap the mic and speak
 ഫോർമാറ്റ്: വിവരം + തുക + അക്കൗണ്ട്¦Format: item + amount + account
 ഒന്നിലധികം ഉണ്ടെങ്കിൽ കോമ (,) ഇടൂ¦Use a comma (,) between several items
@@ -1706,12 +1710,21 @@ function stHtml(o){
   return '<text x="0" y="'+(y+12)+'" font-size="11" fill="#1e1b4b">'+esc(c.length>16?c.slice(0,15)+'…':c)+'</text><rect x="110" y="'+y+'" width="'+w+'" height="16" rx="4" fill="'+m.c+'"/><text x="'+(114+w)+'" y="'+(y+12)+'" font-size="10" fill="#374151">'+inr(s)+' ('+Math.round(s/(exp||1)*100)+'%)</text>'}).join('')+'</svg>':'<div style="color:#6b7280;font-size:12px">ചെലവ് ഇല്ല</div>';
  const accs=D.acc.map(a=>{let i=0,e=0,ti=0,to=0,n=0;L.forEach(t=>{if(t.acc==a.id){n++;if(t.type==='income')i+=t.amt;else if(t.type==='expense')e+=t.amt;else to+=t.amt}if(t.type==='transfer'&&t.to==a.id){if(t.acc!=a.id)n++;ti+=t.amt}});return {a,i,e,ti,to,n}}).filter(x=>x.n);
  const accSum=accs.length?tblL(['Account','Income','Expense','Transfer in','Transfer out'],accs.map(x=>'<tr><td style="'+TD+'">'+((GROUPS[x.a.group]||{}).ic||'')+' '+esc(x.a.name)+'</td><td style="'+TR+';color:#059669">'+inr(x.i)+'</td><td style="'+TR+';color:#dc2626">'+inr(x.e)+'</td><td style="'+TR+'">'+inr(x.ti)+'</td><td style="'+TR+'">'+inr(x.to)+'</td></tr>'),[0]):'';
- const accBlock=accs.map(({a,i,e})=>{const g=GROUPS[a.group]||{ic:'🏦',c:'#2563eb'};
+ const accBlock=accs.filter(x=>x.a.group!=='card').map(({a,i,e})=>{const g=GROUPS[a.group]||{ic:'🏦',c:'#2563eb'};
   const rows=L.filter(t=>t.acc==a.id||(t.type==='transfer'&&t.to==a.id)).map(t=>{const out=t.acc==a.id;let d,sg,cl;
    if(t.type==='transfer'){d='⇄ '+(out?'→ '+nm(t.to):'← '+nm(t.acc))+(t.note?' · '+esc(t.note):'');sg=out?'−':'+';cl='#2563eb'}
    else{d=esc(t.cat||'')+(t.note?' · '+esc(t.note):'');sg=t.type==='income'?'+':'−';cl=t.type==='income'?'#059669':'#dc2626'}
    return '<tr><td style="'+TD+';white-space:nowrap">'+fd(t.date)+'</td><td style="'+TD+'">'+d+'</td><td style="'+TR+';color:'+cl+'">'+sg+inr(t.amt)+'</td></tr>'});
   return '<div style="margin:10px 0">'+head(g.c,g.ic+' '+esc(a.name),'+'+inr(i)+' · −'+inr(e))+tblL(['Date','Details / വിവരം','Amount'],rows,[0,1])+'</div>'}).join('')||'<div style="color:#6b7280;font-size:12px">—</div>';
+ const cardsT=accs.filter(x=>x.a.group==='card').map(({a})=>{
+  const pu=L.filter(t=>t.type==='expense'&&t.acc==a.id),rf=L.filter(t=>t.type==='income'&&t.acc==a.id),pd=L.filter(t=>t.type==='transfer'&&t.to==a.id);
+  const sp=pu.reduce((q,t)=>q+t.amt,0),pdT=pd.reduce((q,t)=>q+t.amt,0),due=-balance(a),cm={};pu.forEach(t=>{cm[t.cat||'Other']=(cm[t.cat||'Other']||0)+t.amt});
+  const cats=Object.entries(cm).sort((x,y)=>y[1]-x[1]).map(([c,v])=>esc(c)+' '+inr(v)).join(' · ');
+  const rows=[...pu.map(t=>({t,k:'e'})),...rf.map(t=>({t,k:'i'})),...pd.map(t=>({t,k:'p'}))].sort((x,y)=>String(x.t.date).localeCompare(String(y.t.date))).map(({t,k})=>
+   '<tr><td style="'+TD+';white-space:nowrap">'+fd(t.date)+'</td><td style="'+TD+'">'+(k==='p'?'↩ ബിൽ അടച്ചു'+(t.acc?' ('+nm(t.acc)+')':''):esc(t.cat||'')+(t.note?' · '+esc(t.note):''))+'</td><td style="'+TR+';color:'+(k==='e'?'#dc2626':k==='i'?'#059669':'#2563eb')+'">'+(k==='e'?'':'−')+inr(t.amt)+'</td></tr>');
+  return '<div style="margin:10px 0">'+head('#ef4444','💳 '+esc(a.name),'ചെലവ് '+inr(sp))+
+   '<div style="padding:6px 10px;border:1px solid #f3dcdc;border-top:0;font-size:12px;color:#374151">ബിൽ അടച്ചത്: <b>'+inr(pdT)+'</b> · ഇപ്പോഴത്തെ കുടിശ്ശിക: <b>'+inr(due)+'</b>'+(cats?'<div style="margin-top:4px;color:#6b7280">'+cats+'</div>':'')+'</div>'+
+   tblL(['Date','Details / വിവരം','Amount'],rows,[0,1])+'</div>'}).join('');
  const TRn=L.filter(t=>t.type==='transfer');
  const trBlock=TRn.length?'<h3 style="margin:18px 0 6px;color:#991b1b;font-size:15px">⇄ Transfers</h3>'+tblL(['Date','From → To','Remark','Amount'],TRn.map(t=>'<tr><td style="'+TD+';white-space:nowrap">'+fd(t.date)+'</td><td style="'+TD+'">'+nm(t.acc)+' → '+nm(t.to)+'</td><td style="'+TD+'">'+esc(t.note||'—')+'</td><td style="'+TR+'">'+inr(t.amt)+'</td></tr>'),[0,1,2]):'';
  const box=(l,v,c)=>'<div style="flex:1;min-width:90px;border:1.5px solid '+c+';border-radius:10px;padding:8px 10px"><div style="font-size:11px;color:#6b7280">'+l+'</div><div style="font-size:16px;font-weight:800;color:'+c+'">'+v+'</div></div>';
@@ -1721,6 +1734,7 @@ function stHtml(o){
   '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+box('വരവ് / Income',inr(inc),'#059669')+box('ചെലവ് / Expense',inr(exp),'#dc2626')+box('മിച്ചം / Balance',inr(inc-exp),inc-exp>=0?'#2563eb':'#dc2626')+box('ഇടപാടുകൾ / Entries',L.length,'#6b7280')+'</div>'+
   H2('📊 കാറ്റഗറി തിരിച്ച് ചെലവ് / Spending by category')+chart+
   H2('🏦 അക്കൗണ്ട് സംഗ്രഹം / Account summary')+accSum+
+  (cardsT?H2('💳 കാർഡ് തിരിച്ചുള്ള സ്റ്റേറ്റ്മെൻറ് / Card-wise statement')+cardsT:'')+
   H2('🏷 കാറ്റഗറി തിരിച്ച് — ചെലവ് / Expense by category')+catBlock(GE,exp)+
   (GI.length?H2('🏷 കാറ്റഗറി തിരിച്ച് — വരവ് / Income by category')+catBlock(GI,inc):'')+
   H2('🏦 അക്കൗണ്ട് തിരിച്ച് എല്ലാ ഇടപാടുകളും / All entries by account')+accBlock+trBlock+
