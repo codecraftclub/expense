@@ -86,6 +86,12 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
 #seg button{font-size:13px;padding:10px 2px}
 .seg button.on[data-t=recent]{background:#4338ca;color:#fff}
 .rdate{font-size:12px;font-weight:700;color:var(--mute);margin:12px 2px 2px}
+#stView{display:none;position:fixed;inset:0;z-index:90;background:#fff;flex-direction:column}
+#stView .stbar{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid #fecaca;background:#fff}
+#stView .stbar button{flex:1;margin:0}
+#stBody{flex:1;overflow:auto;padding:14px;color:#1e1b4b;background:#fff}
+.st table{width:100%}
+@media print{body>*:not(#stView){display:none!important}body{padding:0!important}#stView{position:static!important;display:block!important;background:#fff!important}#stView .stbar{display:none!important}#stBody{overflow:visible!important;padding:0!important}@page{size:A4;margin:12mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.st tr{break-inside:avoid}.st .sth{break-after:avoid}}
 </style>
 </head>
 <body>
@@ -104,7 +110,7 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
   <div class="card" style="text-align:center">
     <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><textarea id="voiceText" rows="3" style="flex:1;min-width:0;margin:0" placeholder="ഫോർമാറ്റ്: വിവരം + തുക + അക്കൗണ്ട്&#10;ഒന്നിലധികം ഉണ്ടെങ്കിൽ കോമ (,) ഇടൂ&#10;വരവ് ആണെങ്കിൽ വരവ് എന്ന വാക്ക് ചേർക്കൂ"></textarea><button class="mic" id="mic" style="width:68px;height:68px;margin:0;flex:none" onclick="toggleMic()"><svg style="width:36px;height:36px" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button></div>
     <div id="vSug" style="text-align:left"></div>
-    <button class="btn sec" id="ssBtn" onclick="openSS()" style="margin-top:8px">📷 സ്ക്രീൻഷോട്ടിൽ നിന്ന് ചേർക്കൂ</button>
+    <button class="btn sec" id="ssBtn" onclick="openSS()" style="margin-top:8px">📷 സ്ക്രീൻഷോട്ട് / PDF-ൽ നിന്ന് ചേർക്കൂ</button>
     <small style="color:var(--mute)" id="micHint">മൈക്ക് അമർത്തി പറയൂ</small><div id="langSw" style="margin:8px 0 2px"></div>
     <small style="display:block;text-align:left;color:var(--mute);margin-top:8px">എൻട്രിയുടെ തീയതി: ഇന്നത്തേത് തനിയെ വരും. മാറ്റിയാൽ വീണ്ടും മാറ്റുന്നത് വരെ (ആപ്പ് അടയ്ക്കുന്നത് വരെ) അതുതന്നെ നിൽക്കും. വോയ്സിൽ "ഒക്ടോബർ 5-ന്" എന്ന് പറഞ്ഞാലും മതി</small><input id="hDate" type="date" onchange="setPick(this.value)">
     <button class="btn" id="goBtn" onclick="addEntry()">✔ ചേർക്കൂ</button>
@@ -149,6 +155,8 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
       <div class="row" style="cursor:pointer" onclick="setSub('month')"><div class="dot" style="background:#059669">📅</div><div class="grow"><b>Month settings</b><small>Month starting date</small></div><span style="color:var(--mute);font-size:22px">›</span></div>
       <div class="row" style="cursor:pointer" onclick="setSub('lang')"><div class="dot" style="background:#8b5cf6">🌐</div><div class="grow"><b>App language</b><small>ആപ്പ് ഭാഷ</small></div><span style="color:var(--mute);font-size:22px">›</span></div>
       <div class="row" style="cursor:pointer" onclick="setSub('exp')"><div class="dot" style="background:#0ea5e9">📤</div><div class="grow"><b>Export / Backup</b><small>CSV, JSON ഡൗൺലോഡ്</small></div><span style="color:var(--mute);font-size:22px">›</span></div>
+      <div class="row" style="cursor:pointer" onclick="setSub('alias')"><div class="dot" style="background:#7c3aed">🔁</div><div class="grow"><b>Name map / പേര് മാപ്പ്</b><small>ഇമ്പോർട്ടിൽ വരുന്ന പേര് തനിയെ മാറ്റാം</small></div><span style="color:var(--mute);font-size:22px">›</span></div>
+      <div class="row" style="cursor:pointer" onclick="setSub('stmt')"><div class="dot" style="background:#dc2626">📄</div><div class="grow"><b>Monthly statement (PDF)</b><small>ഒരു മാസത്തെ മുഴുവൻ സ്റ്റേറ്റ്മെൻറ് ഡൗൺലോഡ്</small></div><span style="color:var(--mute);font-size:22px">›</span></div>
       <div class="row" style="cursor:pointer" onclick="dfOpen()"><div class="dot" style="background:#e11d48">🔍</div><div class="grow"><b>Duplicate finder</b><small>ഒരേ തുകയുള്ള എൻട്രികൾ കണ്ടെത്തി ഒഴിവാക്കാം</small></div><span style="color:var(--mute);font-size:22px">›</span></div>
     </div>
     <div class="card"><button class="btn sec" style="margin-top:0" onclick="openFeedback()">💬 അഭിപ്രായം / Feedback</button>
@@ -185,6 +193,21 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
       <button class="btn" onclick="exportCSV()">📊 CSV (Excel-ൽ തുറക്കാം)</button>
       <button class="btn sec" onclick="exportJSON()">💾 Full backup (JSON)</button>
       <div id="expInfo" style="margin-top:10px;font-size:13px;color:var(--mute)"></div></div>
+  </div>
+  <div id="setAlias" class="ssub" style="display:none"><button class="btn sec" style="margin:0 0 12px" onclick="setSub('')">← Settings</button>
+    <div class="card"><h3>🔁 പേര് മാപ്പ് / Name map</h3><small style="color:var(--mute)">Paytm / ബാങ്കിൽ വരുന്ന പേര് → ആപ്പിൽ എഴുതേണ്ട പേര്. സ്ക്രീൻഷോട്ട് / PDF ഇമ്പോർട്ട് ചെയ്യുമ്പോൾ പേര് തനിയെ മാറും. ഇമ്പോർട്ട് ലിസ്റ്റിൽ പേര് മാറ്റിയിട്ട് “🔁 എപ്പോഴും ഇങ്ങനെ” അമർത്തിയാലും ഇവിടെ ചേരും.</small>
+      <input id="alFrom" placeholder="വരുന്ന പേര് / Name as it appears">
+      <input id="alTo" placeholder="എഴുതേണ്ട പേര് / Name to save">
+      <select id="alCat"></select>
+      <button class="btn" onclick="alAdd()">➕ ചേർക്കൂ / Add</button></div>
+    <div class="card"><h3>സേവ് ചെയ്തവ / Saved</h3><div id="alList"></div></div>
+  </div>
+  <div id="setStmt" class="ssub" style="display:none"><button class="btn sec" style="margin:0 0 12px" onclick="setSub('')">← Settings</button>
+    <div class="card"><h3>📄 മാസ സ്റ്റേറ്റ്മെൻറ് / Monthly statement</h3>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0"><button type="button" aria-label="Previous month" style="border:0;background:#f1f3f9;color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:18px;padding:0;flex:none" onclick="stGo(-1)">‹</button><b id="stMon" style="text-align:center"></b><button type="button" aria-label="Next month" style="border:0;background:#f1f3f9;color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:18px;padding:0;flex:none" onclick="stGo(1)">›</button></div>
+      <div id="stInfo" style="font-size:13px;color:var(--mute)"></div>
+      <button class="btn" id="stGo" onclick="stOpen()">📄 PDF കാണൂ / ഡൗൺലോഡ്</button>
+      <small style="color:var(--mute);display:block;margin-top:8px">തുറന്ന ശേഷം “PDF സേവ് ചെയ്യൂ” അമർത്തി, വരുന്ന സ്ക്രീനിൽ “Save as PDF” തിരഞ്ഞെടുത്താൽ ഫോണിൽ PDF ആയി ഡൗൺലോഡ് ആകും. ചെലവ്/വരവ് ഗ്രാഫ്, കാറ്റഗറി തിരിച്ചും അക്കൗണ്ട് തിരിച്ചുമുള്ള മുഴുവൻ ലിസ്റ്റും ഇതിൽ ഉണ്ടാകും.</small></div>
   </div>
 </section>
 </main>
@@ -247,12 +270,12 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
 <div id="txmodal" onclick="if(event.target===this)closeTxInfo()"><div class="sheet"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px"><h3 id="txTitle" style="margin:0">🔎 ഇപ്പോഴുള്ള എൻട്രി</h3><button type="button" onclick="closeTxInfo()" aria-label="Close" style="border:0;background:#f3f4f6;color:#1e1b4b;width:36px;height:36px;border-radius:50%;font-size:18px;flex:none;cursor:pointer">✕</button></div><div id="txInfoBody"></div><button class="btn" onclick="closeTxInfo()">ശരി</button></div></div>
 <div id="kwmodal" onclick="if(event.target===this)closeKw()"><div class="sheet"><h3 id="kwTitle"></h3><div id="kwHint" style="font-size:12px;color:var(--mute);margin:2px 0"></div><input id="kwIn" placeholder="keywords (comma)"><button class="btn" onclick="saveKw()">സേവ് ചെയ്യുക</button><button class="btn sec" onclick="closeKw()">അടയ്ക്കുക</button></div></div>
 <div id="lgmodal"><div class="sheet"><h3 style="text-align:center">🌐 ഭാഷ തിരഞ്ഞെടുക്കൂ · Choose language</h3><div id="lgBtns"></div><button class="btn" onclick="lgOk()">✔ OK</button></div></div>
-<div id="ssmodal" onclick="if(event.target===this)closeSS()"><div class="sheet" style="max-height:92vh;overflow:auto"><h3>📷 സ്ക്രീൻഷോട്ടിൽ നിന്ന് ചേർക്കൂ</h3>
+<div id="ssmodal" onclick="if(event.target===this)closeSS()"><div class="sheet" style="max-height:92vh;overflow:auto"><h3>📷 സ്ക്രീൻഷോട്ട് / PDF-ൽ നിന്ന് ചേർക്കൂ</h3>
  <div class="seg" id="ssSeg" style="margin:6px 0"><button type="button" data-t="expense" class="on" onclick="ssMode('normal')">⬆⬇ ചെലവ് / വരവ്</button><button type="button" data-t="transfer" onclick="ssMode('transfer')">⇄ Transfer</button></div>
  <small id="ssAccL">ഏത് അക്കൗണ്ടിലേക്ക് / Account</small><select id="ssAcc" onchange="ssGlobalCh()"></select>
  <div id="ssToBox" style="display:none"><small>To (ഈ അക്കൗണ്ടിലേക്ക്)</small><select id="ssTo" onchange="ssGlobalCh()"></select>
  <small>റിമാർക്ക് (വരിയിൽ ഒഴിഞ്ഞതിനെല്ലാം) / Common remark</small><input id="ssRem" placeholder="ഉദാ: Card bill, Cash deposit"></div>
- <small style="display:block;margin-top:10px">സ്ക്രീൻഷോട്ട് (Paytm Payment History) / Screenshot</small><input id="ssFile" type="file" accept="image/*" multiple onchange="ssRun(this.files)">
+ <small style="display:block;margin-top:10px">സ്ക്രീൻഷോട്ട് / PDF (Paytm, ബാങ്ക്, കാർഡ് സ്റ്റേറ്റ്മെൻറ്) / Screenshot or PDF</small><input id="ssFile" type="file" accept="image/*,application/pdf" multiple onchange="ssRun(this.files)">
   <div id="ssMsg" style="margin:8px 0;font-size:13px;color:var(--mute)"></div><div id="ssThumbs"></div><div id="ssRows"></div>
  <button class="btn sec" id="ssDelAll" style="display:none" onclick="ssDelAll()">🗑 എല്ലാം ഡിലീറ്റ് ചെയ്യൂ / Delete all</button><button class="btn" id="ssSave" style="display:none" onclick="ssSave()">✔ സേവ് ചെയ്യൂ</button><button class="btn sec" onclick="closeSS()">Close</button></div></div>
 <div id="pmodal" onclick="if(event.target===this)closePay()"><div class="sheet"><h3>💳 ബിൽ പെയ്ഡ് ആണോ?</h3><div id="pTxt" style="margin:6px 0"></div>
@@ -275,6 +298,7 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
   <button data-tab="rep" onclick="go('rep')"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</button>
   <button data-tab="bud" onclick="go('bud')"><svg viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Budget</button>
 </nav>
+<div id="stView"><div class="stbar"><button type="button" class="btn sec" onclick="stClose()">← Close</button><button type="button" class="btn" onclick="stPrint()">⬇ PDF സേവ് ചെയ്യൂ</button></div><div id="stBody"></div></div>
 <div id="toast"></div><datalist id="dlNotes"></datalist>
 
 <script>
@@ -284,7 +308,7 @@ const GO=g=>g==='cash'?0:g==='wallet'?1:2;
 const CATS=['ഭക്ഷണം','യാത്ര','ഷോപ്പിംഗ്','ബില്ലുകൾ','ആരോഗ്യം','വിനോദം','വിദ്യാഭ്യാസം','വാടക','ശമ്പളം','മറ്റുള്ളവ'];
 const COL=['#dc2626','#f97316','#f59e0b','#059669','#2563eb','#dc2626','#0891b2','#ef4444'];
 let D=JSON.parse(localStorage.getItem('em_data')||'null')||{acc:[{id:1,name:'Cash',group:'cash',open:0}],tx:[]};
-D.rec=D.rec||[];D.cats=D.cats||[];D.map=D.map||{};D.del=D.del||[];D.ckw=D.ckw||{};D.bud=D.bud||{t:null,c:{}};D.bud.c=D.bud.c||{};delete D.gk;['em_key','em_gem','em_mic'].forEach(k=>localStorage.removeItem(k));let type='expense';
+D.rec=D.rec||[];D.cats=D.cats||[];D.map=D.map||{};D.del=D.del||[];D.ckw=D.ckw||{};D.alias=D.alias||{};D.bud=D.bud||{t:null,c:{}};D.bud.c=D.bud.c||{};delete D.gk;['em_key','em_gem','em_mic'].forEach(k=>localStorage.removeItem(k));let type='expense';
 const save=()=>{localStorage.setItem('em_data',JSON.stringify(D));localStorage.setItem('em_upd',Date.now());window.cloudPush&&window.cloudPush()};
 window.emGet=()=>D;
 const tomb=x=>{D.del=D.del||[];D.del.push(x)};
@@ -303,12 +327,12 @@ function mergeData(a,b){a=a||{};b=b||{};
    c[k]=pb?Bc[k]:Ac[k];cu[k]=Math.max(ta,tb)}
   const tA=A.tu||0,tB=B.tu||0;let t;
   if(tA!==tB)t=tB>tA?B.t:A.t;else t=(A.t==null&&B.t==null)?null:Math.max(+A.t||0,+B.t||0);
-  return {t:t==null?null:t,tu:Math.max(tA,tB),c,cu}};const A0=a.bud||{},B0=b.bud||{},r=mb(A0,B0),H={};for(const k of new Set([...Object.keys(A0.h||{}),...Object.keys(B0.h||{})]))H[k]=mb((A0.h||{})[k]||{},(B0.h||{})[k]||{});r.h=H;return r})(),ckw:{...(b.ckw||{}),...(a.ckw||{})},nd:[...new Set([...(a.nd||[]),...(b.nd||[])])],msd:((a.msdU||0)>=(b.msdU||0)?a.msd:b.msd)||a.msd||b.msd||1,msdU:Math.max(a.msdU||0,b.msdU||0),del}}
+  return {t:t==null?null:t,tu:Math.max(tA,tB),c,cu}};const A0=a.bud||{},B0=b.bud||{},r=mb(A0,B0),H={};for(const k of new Set([...Object.keys(A0.h||{}),...Object.keys(B0.h||{})]))H[k]=mb((A0.h||{})[k]||{},(B0.h||{})[k]||{});r.h=H;return r})(),ckw:{...(b.ckw||{}),...(a.ckw||{})},alias:(()=>{const m={},A=a.alias||{},B=b.alias||{};for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const x=A[k],y=B[k];m[k]=!y||(x&&(x.u||0)>=(y.u||0))?x:y}return m})(),nd:[...new Set([...(a.nd||[]),...(b.nd||[])])],msd:((a.msdU||0)>=(b.msdU||0)?a.msd:b.msd)||a.msd||b.msd||1,msdU:Math.max(a.msdU||0,b.msdU||0),del}}
 window.emMerge=(c,quiet)=>{if(!localStorage.getItem('em_bak'))localStorage.setItem('em_bak',JSON.stringify(D));D=mergeData(D,c);if(!D.acc.length)D.acc=[{id:1,name:'Cash',group:'cash',open:0}];
  
  localStorage.setItem('em_data',JSON.stringify(D));processRec();if(!quiet)save();render()};
 setTimeout(()=>{try{capDates()}catch(e){}},0);
-window.emSet=(d,u)=>{D=d;D.bud=D.bud||{t:null,c:{}};D.bud.c=D.bud.c||{};delete D.gk;D.acc=D.acc||[];D.tx=D.tx||[];D.rec=D.rec||[];D.cats=D.cats||[];D.map=D.map||{};localStorage.setItem('em_data',JSON.stringify(D));localStorage.setItem('em_upd',u||Date.now());processRec();render()};
+window.emSet=(d,u)=>{D=d;D.bud=D.bud||{t:null,c:{}};D.bud.c=D.bud.c||{};delete D.gk;D.acc=D.acc||[];D.tx=D.tx||[];D.rec=D.rec||[];D.cats=D.cats||[];D.map=D.map||{};D.alias=D.alias||{};localStorage.setItem('em_data',JSON.stringify(D));localStorage.setItem('em_upd',u||Date.now());processRec();render()};
 const inr=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
 const f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 const dOf=(y,m,d)=>new Date(y,m,Math.min(d,new Date(y,m+1,0).getDate()));
@@ -422,6 +446,7 @@ function go(t){const c=curTab();if(t!==c){SP[c]=window.scrollY;tabStack.push(c);
 
 /* ---------- Phone Back button: close popup -> sub page -> previous page -> exit ---------- */
 const MCLOSE={modal:()=>closeAdd(),cmodal:()=>closeCat(),amodal:()=>closeAcc(),aemodal:()=>closeAccEdit(),ccmodal:()=>closeCC(),dfmodal:()=>dfClose(),bxmodal:()=>bxClose(),remodal:()=>reClose(),cbmodal:()=>cbClose(),txmodal:()=>closeTxInfo(),kwmodal:()=>closeKw(),ssmodal:()=>closeSS(),pmodal:()=>closePay(),lmodal:()=>{$('lmodal').style.display='none'}};
+MCLOSE.stView=()=>stClose();
 const mStack=[];
 function handleBack(){
  while(mStack.length){const id=mStack[mStack.length-1],el=$(id);
@@ -996,7 +1021,7 @@ function closeKw(){$('kwmodal').style.display='none'}
 function saveKw(){const v=$('kwIn').value.trim();
  if(kwKind==='cat'){D.ckw=D.ckw||{};D.ckw[String(kwKey).toLowerCase()]=v}else{const a=accById(kwKey);if(a){a.kw=v;a.u=Date.now()}}
  save();closeKw();render();toast('Keywords സേവ് ചെയ്തു ✔')}
-const APP_VERSION='2.0';
+const APP_VERSION='2.1';
 const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLScjyB3pOn3Oo499jXxJNx5IoG41B7qxKh0dT--g0bhn0s7b4w/viewform?usp=publish-editor';
 function openFeedback(){if(!FEEDBACK_URL)return toast('ഫീഡ്ബാക്ക് ലിങ്ക് ഇതുവരെ ചേർത്തിട്ടില്ല');window.open(FEEDBACK_URL,'_blank','noopener')}
 let payCard=0;
@@ -1075,7 +1100,7 @@ function drawAk(){const s=$('akAcc');if(!s)return;const h=D.acc.filter(a=>a.grou
 function akDel(i){const a=accById($('akAcc').value);if(!a)return;const l=kwList(a.kw);l.splice(i,1);a.kw=l.join(',');a.u=Date.now();save();akLoad()}
 function saveAk(){const a=accById($('akAcc').value);if(!a)return toast('അക്കൗണ്ട് തിരഞ്ഞെടുക്കൂ');const v=$('akIn').value.trim();if(!v)return toast('വാക്കുകൾ ടൈപ്പ് ചെയ്യൂ');
  a.kw=kwMerge(a.kw,v);a.u=Date.now();save();$('akIn').value='';akLoad();toast('Keywords സേവ് ചെയ്തു ✔')}
-const SUBS={'':'setMenu',cat:'setCat',acc:'setAcc',month:'setMonth',lang:'setLangBox',exp:'setExp'};
+const SUBS={'':'setMenu',cat:'setCat',acc:'setAcc',month:'setMonth',lang:'setLangBox',exp:'setExp',alias:'setAlias',stmt:'setStmt'};
 function saveFile(name,mime,text){const blob=new Blob([text],{type:mime});
  try{const f=new File([blob],name,{type:mime});if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(()=>{});return}}catch(e){}
  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}catch(e){}
@@ -1103,7 +1128,7 @@ function drawMonth(){const s=$('msdSel');if(!s)return;
  s.value=MSD();const r=periodRange(0),g=x=>x.toLocaleDateString(UIL(),{day:'numeric',month:'short',year:'numeric'});
  $('msdInfo').innerHTML='ഇപ്പോഴത്തെ മാസം: <b style="color:var(--ink)">'+g(r[0])+' – '+g(r[1])+'</b>'}
 function saveMsd(){D.msd=+$('msdSel').value||1;D.msdU=Date.now();save();render();toast('ഇപ്പോഴത്തെ മാസം: '+periodLabel(0))}
-function drawSettings(){const b=$('setLang');if(!b)return;drawAk();drawMonth();drawAccSet();
+function drawSettings(){const b=$('setLang');if(!b)return;drawAk();drawMonth();drawAccSet();drawAlias();drawStmt();
  b.innerHTML=LANGS.map(([c,n])=>{const on=UI_CODE[UIC]===c;
   return `<div onclick="setUI('${c}')" style="display:flex;align-items:center;gap:12px;padding:12px 14px;margin:6px 0;border-radius:14px;border:2px solid ${on?'#dc2626':'#e5e7eb'};background:${on?'#fef2f2':'#fff'};cursor:pointer;font-size:16px"><span style="width:22px;height:22px;border-radius:50%;border:2px solid #dc2626;display:grid;place-items:center;background:${on?'#dc2626':'#fff'};color:#fff;font-size:13px">${on?'✓':''}</span>${n}</div>`}).join('');
  $('verTxt').textContent=APP_VERSION}
@@ -1484,6 +1509,7 @@ function ssParse(txt){const rows=[];let cur=null;
  return rows.filter(r=>r.amt>0)}
 function ssCatFor(r){
  if(r.income)return 'Other Income';
+ if(r.aliasCat)return r.aliasCat;
  const c=classify(r.name,'expense');if(c)return c;
  const t=PMM[r.pm];return t||'Other'}
 const ssNk=v=>String(v||'').trim().toLowerCase();
@@ -1526,7 +1552,7 @@ function ssDraw(){const b=$('ssRows');
 <div style="display:flex;gap:6px;margin-top:6px"><input type="date" value="${r.date}" max="${todayStr()}" onchange="SS.rows[${i}].date=this.value;ssEdit(${i})" style="flex:1.4;min-width:0;margin:0;padding:10px 6px;font-size:14px${r.noDate?';border-color:#f59e0b':''}">
 ${SS.mode==='transfer'?`<span style="flex:1"></span>`:`<select onchange="SS.rows[${i}].cat=this.value" style="flex:1;min-width:0;margin:0;padding:10px 6px;font-size:14px">${ssCatOpts(r)}</select>`}<button type="button" title="Delete" onclick="ssDelRow(${i})" style="flex:none;border:0;border-radius:10px;background:#fee2e2;color:#b91c1c;padding:0 8px;font-size:16px">🗑</button></div>
 ${SS.mode==='transfer'?'':'<div style="display:flex;gap:6px;margin-top:6px;align-items:center"><small style="flex:none;margin:0">🏦</small>'+ssAccSel(i,'a',r.a||+$('ssAcc').value)+'</div>'}
-${SS.mode==='transfer'?'<div style="display:flex;gap:6px;margin-top:6px;align-items:center">'+ssAccSel(i,'f',r.f||+$('ssAcc').value)+'<span>→</span>'+ssAccSel(i,'t',r.t||+$('ssTo').value)+'</div>':''}${(r.income&&SS.mode!=='transfer')?'<small style="color:#059669">⬇ വരവ് / income</small> ':''}${r.dup?'<small style="color:#b45309">⚠ ഇതേ തുക+തീയതി ഇതിനകം ഉണ്ട്'+(r.dupNote?' ('+esc(r.dupNote)+')':'')+'</small> '+((r.mid||r.dupRef)?'<button type="button" class="chip" style="border:0;cursor:pointer" onclick="event.stopPropagation();'+(r.mid?'txInfo('+r.mid+')':'ssView('+i+')')+'">👁 കാണൂ</button>':''):''}${(!r.dup&&r.near)?'<small style="color:#b45309">⚠ ഇതേ തുക '+fd(r.near.date)+'-ൽ ഉണ്ട്'+(r.near.note?' ('+esc(r.near.note)+')':'')+'</small> <button type="button" class="chip" style="border:0;cursor:pointer" onclick="event.stopPropagation();txInfo('+r.near.id+')">👁 കാണൂ</button>':''}${r.noDate?'<small style="color:#b45309">⚠ തീയതി ഒത്തുനോക്കൂ</small>':''}${r.chk?`<small style="color:#b45309">⚠ </small><button type="button" class="chip" style="border:0" onclick="ssCut(${i})">✂ ആദ്യ അക്കം കളയൂ</button>`:''}
+${SS.mode==='transfer'?'<div style="display:flex;gap:6px;margin-top:6px;align-items:center">'+ssAccSel(i,'f',r.f||+$('ssAcc').value)+'<span>→</span>'+ssAccSel(i,'t',r.t||+$('ssTo').value)+'</div>':''}${(r.income&&SS.mode!=='transfer')?'<small style="color:#059669">⬇ വരവ് / income</small> ':''}${r.dup?'<small style="color:#b45309">⚠ ഇതേ തുക+തീയതി ഇതിനകം ഉണ്ട്'+(r.dupNote?' ('+esc(r.dupNote)+')':'')+'</small> '+((r.mid||r.dupRef)?'<button type="button" class="chip" style="border:0;cursor:pointer" onclick="event.stopPropagation();'+(r.mid?'txInfo('+r.mid+')':'ssView('+i+')')+'">👁 കാണൂ</button>':''):''}${(!r.dup&&r.near)?'<small style="color:#b45309">⚠ ഇതേ തുക '+fd(r.near.date)+'-ൽ ഉണ്ട്'+(r.near.note?' ('+esc(r.near.note)+')':'')+'</small> <button type="button" class="chip" style="border:0;cursor:pointer" onclick="event.stopPropagation();txInfo('+r.near.id+')">👁 കാണൂ</button>':''}${r.noDate?'<small style="color:#b45309">⚠ തീയതി ഒത്തുനോക്കൂ</small>':''}${(r.aliased&&ssNk(r.name)===ssNk(r.aliasTo))?'<small style="color:#2563eb">🔁 '+esc(r.raw)+' → '+esc(r.name)+'</small> ':((r.raw&&ssNk(r.name)&&ssNk(r.name)!==ssNk(r.raw))?'<button type="button" class="chip" style="border:0;cursor:pointer" onclick="aliasLearn('+i+')">🔁 എപ്പോഴും ഇങ്ങനെ / Always</button>':'')}${r.chk?`<small style="color:#b45309">⚠ </small><button type="button" class="chip" style="border:0" onclick="ssCut(${i})">✂ ആദ്യ അക്കം കളയൂ</button>`:''}
 </div>`).join('');
  $('ssSave').style.display=SS.rows.length?'':'none';$('ssDelAll').style.display=SS.rows.length?'':'none';
  const n=SS.rows.filter(r=>r.on).length;$('ssSave').textContent='✔ '+n+' എൻട്രി സേവ് ചെയ്യൂ / Save'}
@@ -1568,34 +1594,145 @@ async function ssPrep(file){const bm=await createImageBitmap(file);const w=bm.wi
  for(let i=0;i<d.length;i+=4){if(cut>0&&((i>>2)%W)<=cut){d[i]=d[i+1]=d[i+2]=255;continue}
   let g=d[i]*.3+d[i+1]*.59+d[i+2]*.11;if(dark)g=255-g;d[i]=d[i+1]=d[i+2]=g>165?255:(g<115?0:(g-115)*255/50)}
  x.putImageData(id,0,0);return c}
+let _pdfP=null;
+function loadPdfJs(){if(window.pdfjsLib)return Promise.resolve();
+ return _pdfP||(_pdfP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  sc.onload=async()=>{const W='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+   try{const r=await fetch(W);const bl=await r.blob();pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(bl)}catch(e){pdfjsLib.GlobalWorkerOptions.workerSrc=W}ok()};
+  sc.onerror=()=>{_pdfP=null;no(new Error('PDF ലൈബ്രറി ലോഡ് ആയില്ല'))};document.head.appendChild(sc)}))}
+const isPdf=fl=>fl.type==='application/pdf'||/\.pdf$/i.test(fl.name||'');
+async function ssPdfOpen(file){await loadPdfJs();const buf=await file.arrayBuffer();let pw;
+ for(let n=0;;n++){try{return await pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0)),password:pw}).promise}
+  catch(e){if(e&&e.name==='PasswordException'){const p=prompt(n?'പാസ്‌വേഡ് തെറ്റാണ്. വീണ്ടും നൽകൂ / Wrong password, try again':'ഈ PDF-ന് പാസ്‌വേഡ് ഉണ്ട്. നൽകൂ / This PDF is password protected');if(p===null)throw new Error('PDF പാസ്‌വേഡ് നൽകിയില്ല');pw=p;continue}throw e}}}
+async function ssPdfText(pdf){let out='';
+ for(let p=1;p<=pdf.numPages;p++){const pg=await pdf.getPage(p),tc=await pg.getTextContent();
+  const it=tc.items.filter(x=>x.str&&x.str.trim()).map(x=>({s:x.str,x:x.transform[4],y:x.transform[5],w:x.width||0}));
+  it.sort((a,b)=>b.y-a.y||a.x-b.x);
+  const lines=[];for(const t of it){const l=lines.find(q=>Math.abs(q.y-t.y)<=3);if(l)l.t.push(t);else lines.push({y:t.y,t:[t]})}
+  lines.sort((a,b)=>b.y-a.y);
+  lines.forEach(q=>{q.t.sort((a,b)=>a.x-b.x);let sx='',end=null;q.t.forEach(t=>{if(end!==null){const gap=t.x-end;sx+=gap>12?'  ':(gap>1?' ':'')}sx+=t.s;end=t.x+t.w});out+=sx.trim()+'\n'});
+  out+='\n'}
+ return out}
+async function ssPdfPage(pdf,n){const pg=await pdf.getPage(n),v0=pg.getViewport({scale:1}),sc=Math.min(2.5,2000/v0.width),v=pg.getViewport({scale:sc});
+ const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);
+ await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;return c}
 async function ssRun(files){files=[...(files||[])];if(!files.length||SS.busy)return;
  const acc=+$('ssAcc').value;if(!acc)return toast('ആദ്യം അക്കൗണ്ട് തിരഞ്ഞെടുക്കൂ');
  try{localStorage.setItem('em_ssacc',String(acc))}catch(e){}
  SS.busy=true;$('ssTo').disabled=true;$('ssAcc').disabled=true;$('ssFile').disabled=true;
- const msg=t=>{$('ssMsg').textContent=t};let worker=null;
+ const msg=t=>{$('ssMsg').textContent=t};let worker=null,lab='';
  try{
-  msg('OCR ലൈബ്രറി ലോഡ് ചെയ്യുന്നു… (ആദ്യമായി ഇന്റർനെറ്റ് വേണം)');
-  await loadTess();
-  let cur=0;
   const rawBox=()=>{let b=$('ssRaw');if(!b){b=document.createElement('details');b.id='ssRaw';b.style.cssText='margin-top:8px;font-size:12px';b.innerHTML='<summary>🔎 OCR വായിച്ച text കാണുക</summary><pre style="white-space:pre-wrap;word-break:break-word"></pre>';$('ssMsg').insertAdjacentElement('afterend',b)}return b.querySelector('pre')};
-   rawBox().textContent='';
-   worker=await Tesseract.createWorker('eng',1,{langPath:'https://tessdata.projectnaptha.com/4.0.0_fast',logger:m=>{if(m.status==='recognizing text')msg('വായിക്കുന്നു… ചിത്രം '+(cur+1)+'/'+files.length+' · '+Math.round((m.progress||0)*100)+'%')}});
-  await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
-  for(cur=0;cur<files.length;cur++){
-   const sid=++SS.n;const wrap=document.createElement('span');wrap.dataset.s=sid;wrap.style.cssText='position:relative;display:inline-block;margin:6px 6px 0 0;vertical-align:top';
-   const im=document.createElement('img');im.src=URL.createObjectURL(files[cur]);im.style.cssText='height:90px;border-radius:8px;border:1px solid var(--line);display:block';
-   im.onclick=()=>{im.style.height=im.style.height==='90px'?'auto':'90px';im.style.maxWidth='100%'};
-   const xb=document.createElement('button');xb.type='button';xb.textContent='✕';xb.title='Delete';xb.style.cssText='position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:#b91c1c;color:#fff;font-size:13px;line-height:24px;padding:0';
-   xb.onclick=e=>{e.stopPropagation();ssDelShot(sid)};wrap.appendChild(im);wrap.appendChild(xb);$('ssThumbs').appendChild(wrap);
-   const cv=await ssPrep(files[cur]);const res=await worker.recognize(cv);rawBox().textContent+='--- ചിത്രം '+(cur+1)+' ---\n'+res.data.text+'\n';
-   const newR=[];ssParse(res.data.text).forEach(r=>{r.src=sid;{const ac=accById(acc);if(r.stmt&&ac&&ac.sx&&ac.sd&&r.date&&/emi|interest|gst|fee|charge/i.test(r.name)&&+r.date.slice(8)===ac.sd){const p=r.date.split('-');r.date=f(new Date(+p[0],+p[1]-1,+p[2]-1))}}r.cat=ssCatFor(r);r.noDate=!r.date||!!r.guess;if(!r.date)r.date=todayStr();if(r.date>todayStr())r.date=todayStr();
+  rawBox().textContent='';
+  const getW=async()=>{if(worker)return worker;msg('OCR ലൈബ്രറി ലോഡ് ചെയ്യുന്നു… (ആദ്യമായി ഇന്റർനെറ്റ് വേണം)');await loadTess();
+   worker=await Tesseract.createWorker('eng',1,{langPath:'https://tessdata.projectnaptha.com/4.0.0_fast',logger:m=>{if(m.status==='recognizing text')msg('വായിക്കുന്നു… '+lab+' · '+Math.round((m.progress||0)*100)+'%')}});
+   await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});return worker};
+  const addRows=(TXT,sid)=>{
+   const newR=[];ssParse(TXT).forEach(r=>{r.src=sid;r.raw=r.name;{const al=aliasFor(r.name);if(al&&al.to){r.name=al.to;r.aliased=1;r.aliasTo=al.to;if(!r.income&&al.cat)r.aliasCat=al.cat}}{const ac=accById(acc);if(r.stmt&&ac&&ac.sx&&ac.sd&&r.date&&/emi|interest|gst|fee|charge/i.test(r.name)&&+r.date.slice(8)===ac.sd){const p=r.date.split('-');r.date=f(new Date(+p[0],+p[1]-1,+p[2]-1))}}r.cat=ssCatFor(r);r.noDate=!r.date||!!r.guess;if(!r.date)r.date=todayStr();if(r.date>todayStr())r.date=todayStr();
     SS.rows.push(r);newR.push(r)});
-   ssMatchAll();newR.forEach(r=>{r.on=!r.dup&&(SS.mode==='transfer'||!r.income)});
+   ssMatchAll();newR.forEach(r=>{r.on=!r.dup&&(SS.mode==='transfer'||!r.income)});return newR.length};
+  for(let cur=0;cur<files.length;cur++){
+   const file=files[cur],sid=++SS.n;const wrap=document.createElement('span');wrap.dataset.s=sid;wrap.style.cssText='position:relative;display:inline-block;margin:6px 6px 0 0;vertical-align:top';
+   const pdfF=isPdf(file);let thumb;
+   if(pdfF){thumb=document.createElement('span');thumb.textContent='📄 '+(file.name||'PDF');thumb.style.cssText='display:block;height:90px;max-width:150px;min-width:90px;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid var(--line);background:#fef2f2;font-size:12px;overflow:hidden;word-break:break-all'}
+   else{thumb=document.createElement('img');thumb.src=URL.createObjectURL(file);thumb.style.cssText='height:90px;border-radius:8px;border:1px solid var(--line);display:block';
+    thumb.onclick=()=>{thumb.style.height=thumb.style.height==='90px'?'auto':'90px';thumb.style.maxWidth='100%'}}
+   const xb=document.createElement('button');xb.type='button';xb.textContent='✕';xb.title='Delete';xb.style.cssText='position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:#b91c1c;color:#fff;font-size:13px;line-height:24px;padding:0';
+   xb.onclick=e=>{e.stopPropagation();ssDelShot(sid)};wrap.appendChild(thumb);wrap.appendChild(xb);$('ssThumbs').appendChild(wrap);
+   if(pdfF){
+    msg('PDF വായിക്കുന്നു… ('+(cur+1)+'/'+files.length+')');
+    const pdf=await ssPdfOpen(file);thumb.textContent='📄 '+(file.name||'PDF')+' · '+pdf.numPages+' പേജ്';
+    const txt=await ssPdfText(pdf);let got=0;
+    if(txt.replace(/\s+/g,'').length>40){rawBox().textContent+='--- PDF '+(cur+1)+' (text) ---\n'+txt+'\n';got=addRows(txt,sid)}
+    if(!got){let all='';
+     for(let p=1;p<=pdf.numPages;p++){lab='PDF '+(cur+1)+'/'+files.length+' · പേജ് '+p+'/'+pdf.numPages;msg('വായിക്കുന്നു… '+lab);
+      const w=await getW(),cv=await ssPrep(await ssPdfPage(pdf,p)),res=await w.recognize(cv);all+=res.data.text+'\n'}
+     rawBox().textContent+='--- PDF '+(cur+1)+' (OCR) ---\n'+all+'\n';addRows(all,sid)}
+   }else{
+    lab='ചിത്രം '+(cur+1)+'/'+files.length;const w=await getW();
+    const cv=await ssPrep(file);const res=await w.recognize(cv);rawBox().textContent+='--- ചിത്രം '+(cur+1)+' ---\n'+res.data.text+'\n';addRows(res.data.text,sid)}
   }
-  msg(SS.rows.length?SS.rows.length+' എൻട്രി കണ്ടെത്തി':'എൻട്രികൾ ഒന്നും വായിക്കാൻ പറ്റിയില്ല. കൂടുതൽ വ്യക്തമായ സ്ക്രീൻഷോട്ട് ശ്രമിക്കൂ.');
+  msg(SS.rows.length?SS.rows.length+' എൻട്രി കണ്ടെത്തി':'എൻട്രികൾ ഒന്നും വായിക്കാൻ പറ്റിയില്ല. കൂടുതൽ വ്യക്തമായ സ്ക്രീൻഷോട്ട് / PDF ശ്രമിക്കൂ.');
   ssDraw();
- }catch(e){msg('⚠ OCR പരാജയപ്പെട്ടു. ഇന്റർനെറ്റ് ഉള്ളപ്പോൾ ഒരു തവണ ശ്രമിക്കൂ. ('+(e.message||e)+')')}
+ }catch(e){msg(/പാസ്‌വേഡ്/.test(e.message||'')?'⚠ '+e.message:'⚠ വായിക്കാൻ പറ്റിയില്ല. ഇന്റർനെറ്റ് ഉള്ളപ്പോൾ ഒരു തവണ ശ്രമിക്കൂ. ('+(e.message||e)+')')}
  finally{try{worker&&await worker.terminate()}catch(e){}SS.busy=false;$('ssTo').disabled=false;$('ssAcc').disabled=false;$('ssFile').disabled=false;$('ssFile').value=''}}
+/* ---------- Name map (aliases for imported names) ---------- */
+const alKey=s=>String(s||'').toLowerCase().replace(/[^a-z0-9\u0D00-\u0D7F]+/g,' ').trim();
+function aliasFor(name){const k=alKey(name);if(!k)return null;const A=D.alias||{};
+ if(A[k]&&!A[k].d)return A[k];
+ let best=null;for(const x in A){const e=A[x];if(!e||e.d||x.length<4)continue;if((' '+k+' ').includes(' '+x+' ')&&(!best||x.length>best.k.length))best={k:x,e}}
+ return best?best.e:null}
+function drawAlias(){const s=$('alCat');if(!s)return;const cur=s.value;
+ s.innerHTML='<option value="">Category: Auto</option>'+catList('expense').slice().sort(byName).map(x=>`<option value="${esc(x.n)}">${esc(x.n)}</option>`).join('');s.value=cur;
+ const E=Object.entries(D.alias||{}).filter(([k,e])=>e&&!e.d).sort((a,b)=>String(a[1].from).localeCompare(String(b[1].from)));
+ $('alList').innerHTML=E.length?E.map(([k,e])=>`<div class="row"><div class="grow"><b>${esc(e.from)}</b><small>→ ${esc(e.to)}${e.cat?' · '+esc(e.cat):''}</small></div><button class="del" data-k="${esc(k)}" onclick="alDel(this.dataset.k)">×</button></div>`).join(''):'<div class="empty">ഒന്നും ചേർത്തിട്ടില്ല</div>'}
+function alAdd(){const from=$('alFrom').value.trim(),to=$('alTo').value.trim(),cat=$('alCat').value;
+ if(!alKey(from))return toast('വരുന്ന പേര് നൽകൂ');if(!to)return toast('എഴുതേണ്ട പേര് നൽകൂ');
+ D.alias=D.alias||{};D.alias[alKey(from)]={from,to,cat,u:Date.now()};save();
+ $('alFrom').value='';$('alTo').value='';$('alCat').value='';drawAlias();toast('പേര് മാപ്പ് സേവ് ചെയ്തു ✔')}
+function alDel(k){if(!D.alias||!D.alias[k])return;D.alias[k]={d:1,from:'',to:'',u:Date.now()};save();drawAlias()}
+function aliasLearn(i){const r=SS.rows[i];if(!r||!r.raw||!alKey(r.raw))return;const to=String(r.name).trim();if(!to)return;
+ const cat=(!r.income&&r.cat&&!/^other/i.test(r.cat))?r.cat:'';
+ D.alias=D.alias||{};D.alias[alKey(r.raw)]={from:r.raw,to,cat,u:Date.now()};save();
+ SS.rows.forEach(x=>{if(x!==r&&x.raw&&alKey(x.raw)===alKey(r.raw)){x.name=to;x.aliased=1;x.aliasTo=to;if(cat&&!x.income){x.aliasCat=cat;x.cat=cat}}});
+ r.aliased=1;r.aliasTo=to;if(cat)r.aliasCat=cat;ssDraw();toast('പേര് മാപ്പ് സേവ് ചെയ്തു ✔')}
+
+/* ---------- Monthly statement (PDF via the browser's Save as PDF) ---------- */
+let stOff=0,_stTitle=null;
+const stTx=o=>{const m=mk(o);return D.tx.filter(t=>mOf(t.date)===m).sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id)};
+function stGo(d){stOff=Math.max(-36,Math.min(0,stOff+d));drawStmt()}
+function drawStmt(){const b=$('stInfo');if(!b)return;const L=stTx(stOff);let i=0,e=0;
+ L.forEach(t=>{if(t.type==='income')i+=t.amt;else if(t.type==='expense')e+=t.amt});
+ $('stMon').textContent=periodLabel(stOff);
+ b.innerHTML=L.length+' ഇടപാടുകൾ · വരവ് <b class="income">'+inr(i)+'</b> · ചെലവ് <b>'+inr(e)+'</b>';
+ $('stGo').disabled=!L.length}
+function stHtml(o){
+ const L=stTx(o),per=periodRange(o),gd=x=>x.toLocaleDateString(UIL(),{day:'numeric',month:'short',year:'numeric'});
+ let inc=0,exp=0;L.forEach(t=>{if(t.type==='income')inc+=t.amt;else if(t.type==='expense')exp+=t.amt});
+ const TH='padding:6px;background:#fef2f2;color:#991b1b;font-size:11px;text-align:left',
+  TD='padding:5px 6px;border-bottom:1px solid #f3dcdc;font-size:12px;vertical-align:top',
+  TR='padding:5px 6px;border-bottom:1px solid #f3dcdc;font-size:12px;text-align:right;white-space:nowrap';
+ const tbl=(head,rows)=>'<table style="border-collapse:collapse"><thead><tr>'+head.map((h,i)=>'<th style="'+TH+(i?';text-align:right':'')+'">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+ const tblL=(head,rows,leftCols)=>'<table style="border-collapse:collapse"><thead><tr>'+head.map((h,i)=>'<th style="'+TH+(leftCols.includes(i)?'':';text-align:right')+'">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+ const nm=id=>esc((accById(id)||{}).name||'?');
+ const grp=ty=>{const m={};L.filter(t=>t.type===ty).forEach(t=>{const c=t.cat||'Other';(m[c]=m[c]||[]).push(t)});return Object.entries(m).map(([c,a])=>[c,a,a.reduce((s,t)=>s+t.amt,0)]).sort((x,y)=>y[2]-x[2])};
+ const GE=grp('expense'),GI=grp('income');
+ const head=(bg,l,r)=>'<div class="sth" style="display:flex;justify-content:space-between;gap:8px;background:'+bg+';color:#fff;padding:6px 10px;border-radius:8px 8px 0 0;font-weight:700;font-size:13px"><span>'+l+'</span><span>'+r+'</span></div>';
+ const catBlock=(G,tt)=>G.map(([c,a,s])=>{const m=catMeta(c);
+  return '<div style="margin:10px 0">'+head(m.c,m.ic+' '+esc(c)+' <small style="opacity:.85;font-weight:400">· '+a.length+'</small>',inr(s)+(tt?' · '+Math.round(s/tt*100)+'%':''))+
+   tblL(['Date','Item / വിവരം','Account','Amount'],a.map(t=>'<tr><td style="'+TD+';white-space:nowrap">'+fd(t.date)+'</td><td style="'+TD+'">'+esc(t.note||'—')+'</td><td style="'+TD+'">'+nm(t.acc)+'</td><td style="'+TR+'">'+inr(t.amt)+'</td></tr>'),[0,1,2])+'</div>'}).join('')||'<div style="color:#6b7280;font-size:12px">—</div>';
+ const top=GE.slice(0,8),mx=Math.max(1,...top.map(x=>x[2]));
+ const chart=top.length?'<svg viewBox="0 0 360 '+(top.length*22+6)+'" style="width:100%;height:auto;display:block;stroke:none">'+top.map(([c,a,s],i)=>{const y=i*22+4,w=Math.max(2,s/mx*140),m=catMeta(c);
+  return '<text x="0" y="'+(y+12)+'" font-size="11" fill="#1e1b4b">'+esc(c.length>16?c.slice(0,15)+'…':c)+'</text><rect x="110" y="'+y+'" width="'+w+'" height="16" rx="4" fill="'+m.c+'"/><text x="'+(114+w)+'" y="'+(y+12)+'" font-size="10" fill="#374151">'+inr(s)+' ('+Math.round(s/(exp||1)*100)+'%)</text>'}).join('')+'</svg>':'<div style="color:#6b7280;font-size:12px">ചെലവ് ഇല്ല</div>';
+ const accs=D.acc.map(a=>{let i=0,e=0,ti=0,to=0,n=0;L.forEach(t=>{if(t.acc==a.id){n++;if(t.type==='income')i+=t.amt;else if(t.type==='expense')e+=t.amt;else to+=t.amt}if(t.type==='transfer'&&t.to==a.id){if(t.acc!=a.id)n++;ti+=t.amt}});return {a,i,e,ti,to,n}}).filter(x=>x.n);
+ const accSum=accs.length?tblL(['Account','Income','Expense','Transfer in','Transfer out'],accs.map(x=>'<tr><td style="'+TD+'">'+((GROUPS[x.a.group]||{}).ic||'')+' '+esc(x.a.name)+'</td><td style="'+TR+';color:#059669">'+inr(x.i)+'</td><td style="'+TR+';color:#dc2626">'+inr(x.e)+'</td><td style="'+TR+'">'+inr(x.ti)+'</td><td style="'+TR+'">'+inr(x.to)+'</td></tr>'),[0]):'';
+ const accBlock=accs.map(({a,i,e})=>{const g=GROUPS[a.group]||{ic:'🏦',c:'#2563eb'};
+  const rows=L.filter(t=>t.acc==a.id||(t.type==='transfer'&&t.to==a.id)).map(t=>{const out=t.acc==a.id;let d,sg,cl;
+   if(t.type==='transfer'){d='⇄ '+(out?'→ '+nm(t.to):'← '+nm(t.acc))+(t.note?' · '+esc(t.note):'');sg=out?'−':'+';cl='#2563eb'}
+   else{d=esc(t.cat||'')+(t.note?' · '+esc(t.note):'');sg=t.type==='income'?'+':'−';cl=t.type==='income'?'#059669':'#dc2626'}
+   return '<tr><td style="'+TD+';white-space:nowrap">'+fd(t.date)+'</td><td style="'+TD+'">'+d+'</td><td style="'+TR+';color:'+cl+'">'+sg+inr(t.amt)+'</td></tr>'});
+  return '<div style="margin:10px 0">'+head(g.c,g.ic+' '+esc(a.name),'+'+inr(i)+' · −'+inr(e))+tblL(['Date','Details / വിവരം','Amount'],rows,[0,1])+'</div>'}).join('')||'<div style="color:#6b7280;font-size:12px">—</div>';
+ const TRn=L.filter(t=>t.type==='transfer');
+ const trBlock=TRn.length?'<h3 style="margin:18px 0 6px;color:#991b1b;font-size:15px">⇄ Transfers</h3>'+tblL(['Date','From → To','Remark','Amount'],TRn.map(t=>'<tr><td style="'+TD+';white-space:nowrap">'+fd(t.date)+'</td><td style="'+TD+'">'+nm(t.acc)+' → '+nm(t.to)+'</td><td style="'+TD+'">'+esc(t.note||'—')+'</td><td style="'+TR+'">'+inr(t.amt)+'</td></tr>'),[0,1,2]):'';
+ const box=(l,v,c)=>'<div style="flex:1;min-width:90px;border:1.5px solid '+c+';border-radius:10px;padding:8px 10px"><div style="font-size:11px;color:#6b7280">'+l+'</div><div style="font-size:16px;font-weight:800;color:'+c+'">'+v+'</div></div>';
+ const H2=t=>'<h3 style="margin:18px 0 6px;color:#991b1b;font-size:15px;break-after:avoid">'+t+'</h3>';
+ return '<div class="st" style="max-width:820px;margin:0 auto">'+
+  '<div style="background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;padding:14px 16px;border-radius:12px"><div style="font-size:12px;opacity:.9">My Expense Manager</div><div style="font-size:20px;font-weight:800">മാസ സ്റ്റേറ്റ്മെൻറ് / Monthly Statement</div><div style="font-size:13px;margin-top:2px">'+periodLabel(o)+' · '+gd(per[0])+' – '+gd(per[1])+'</div></div>'+
+  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+box('വരവ് / Income',inr(inc),'#059669')+box('ചെലവ് / Expense',inr(exp),'#dc2626')+box('മിച്ചം / Balance',inr(inc-exp),inc-exp>=0?'#2563eb':'#dc2626')+box('ഇടപാടുകൾ / Entries',L.length,'#6b7280')+'</div>'+
+  H2('📊 കാറ്റഗറി തിരിച്ച് ചെലവ് / Spending by category')+chart+
+  H2('🏦 അക്കൗണ്ട് സംഗ്രഹം / Account summary')+accSum+
+  H2('🏷 കാറ്റഗറി തിരിച്ച് — ചെലവ് / Expense by category')+catBlock(GE,exp)+
+  (GI.length?H2('🏷 കാറ്റഗറി തിരിച്ച് — വരവ് / Income by category')+catBlock(GI,inc):'')+
+  H2('🏦 അക്കൗണ്ട് തിരിച്ച് എല്ലാ ഇടപാടുകളും / All entries by account')+accBlock+trBlock+
+  '<div style="margin-top:18px;text-align:center;font-size:11px;color:#9ca3af">Generated on '+gd(new Date())+' · My Expense Manager v'+APP_VERSION+'</div></div>'}
+function stOpen(){if(!stTx(stOff).length)return toast('ഈ മാസം ഇടപാടുകൾ ഇല്ല');
+ $('stBody').innerHTML=stHtml(stOff);$('stView').style.display='flex';$('stBody').scrollTop=0}
+function stClose(){$('stView').style.display='none';if(_stTitle!==null){document.title=_stTitle;_stTitle=null}}
+function stPrint(){if(_stTitle===null)_stTitle=document.title;document.title='Expense-Statement-'+mk(stOff);
+ const back=()=>{if(_stTitle!==null){document.title=_stTitle;_stTitle=null}window.removeEventListener('afterprint',back)};
+ window.addEventListener('afterprint',back);
+ setTimeout(()=>{try{window.print()}catch(e){toast('പ്രിന്റ് തുറക്കാൻ പറ്റിയില്ല')}},60)}
+
 function ssSave(){const acc=+$('ssAcc').value;if(!acc)return toast('അക്കൗണ്ട് തിരഞ്ഞെടുക്കൂ');
  if(SS.mode==='transfer')return ssSaveTr(acc);
  const rows=SS.rows.filter(r=>r.on);if(!rows.length)return toast('ഒന്നും തിരഞ്ഞെടുത്തിട്ടില്ല');
