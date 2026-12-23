@@ -1524,27 +1524,33 @@ function ssCatFor(r){
 const ssNk=v=>String(v||'').trim().toLowerCase();
 /* Duplicate check by AMOUNT (+date), name ignored. Each existing entry can be matched only once,
    so two genuine same-amount entries on one day are not wrongly flagged. */
+/* one row marked as transfer while in expense/income mode */
+const ssSides=r=>{const own=r.a||+$('ssAcc').value,o=r.oth||0;return r.income?[o,own]:[own,o]};
+function ssRowTr(i){const r=SS.rows[i];if(!r)return;r.tr=!r.tr;ssMatchAll();r.on=!r.dup&&(r.tr||!r.income);ssDraw()}
+function ssSideAcc(i,side,v){const r=SS.rows[i];if(!r)return;if(side===(r.income?1:0))r.a=+v;else r.oth=+v;ssMatchAll();r.on=!r.dup;ssDraw()}
+function ssSideSel(i,side,val){return '<select onchange="ssSideAcc('+i+','+side+',this.value)" style="flex:1;min-width:0;margin:0;padding:10px 4px;font-size:13px">'+(val?'':'<option value="0" selected>— അക്കൗണ്ട് —</option>')+D.acc.filter(a=>a.group!=='emi').map(a=>'<option value="'+a.id+'"'+(a.id===val?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select>'}
 function ssMatchAll(){
  const rows=SS.rows,tr=SS.mode==='transfer',used=new Set(),gf=+$('ssAcc').value,gt=+$('ssTo').value;
  rows.forEach(r=>{r.dup=false;r.mid=null;r.near=null;r.dupNote='';r.dupRef=null});
- const ty=r=>tr?'transfer':(r.income?'income':'expense');
+ const isT=r=>tr||!!r.tr,sides=r=>tr?[r.f||gf,r.t||gt]:ssSides(r);
+  const ty=r=>isT(r)?'transfer':(r.income?'income':'expense');
  /* pass 1: same name wins the existing entry; pass 2: amount+date only */
- const claim=byName=>rows.forEach(r=>{if(r.mid)return;const fa=r.f||gf,ta=r.t||gt;
-  const ex=D.tx.find(t=>t.type===ty(r)&&Number(t.amt)===Number(r.amt)&&t.date===r.date&&!used.has(t.id)&&(!tr||(t.acc===fa&&t.to===ta))&&(!byName||(ssNk(t.note)&&ssNk(t.note)===ssNk(r.name))));
+ const claim=byName=>rows.forEach(r=>{if(r.mid)return;const [fa,ta]=sides(r);
+  const ex=D.tx.find(t=>t.type===ty(r)&&Number(t.amt)===Number(r.amt)&&t.date===r.date&&!used.has(t.id)&&(!isT(r)||(t.acc===fa&&t.to===ta))&&(!byName||(ssNk(t.note)&&ssNk(t.note)===ssNk(r.name))));
   if(ex){used.add(ex.id);r.mid=ex.id;r.dup=true;r.dupNote=ex.note||''}});
  claim(true);claim(false);
- rows.forEach((r,i)=>{if(r.mid)return;const fa=r.f||gf,ta=r.t||gt;
-  const ref=rows.slice(0,i).find(q=>q.date===r.date&&Number(q.amt)===Number(r.amt)&&(tr||q.income===r.income)&&(!tr||((q.f||gf)===fa&&(q.t||gt)===ta))&&ssNk(q.name)===ssNk(r.name));
+ rows.forEach((r,i)=>{if(r.mid)return;const [fa,ta]=sides(r);
+  const ref=rows.slice(0,i).find(q=>q.date===r.date&&Number(q.amt)===Number(r.amt)&&isT(q)===isT(r)&&(tr||q.income===r.income)&&(!isT(r)||(sides(q)[0]===fa&&sides(q)[1]===ta))&&ssNk(q.name)===ssNk(r.name));
   if(ref){r.dupRef=ref;r.dup=true;r.dupNote='ഈ ലിസ്റ്റിലെ വരി #'+(rows.indexOf(ref)+1)+' തന്നെ'}
-  else{const dt=x=>new Date(x+'T00:00:00').getTime(),n=D.tx.find(t=>t.type===ty(r)&&Number(t.amt)===Number(r.amt)&&(!tr||(t.acc===fa&&t.to===ta))&&Math.abs(dt(t.date)-dt(r.date))<=2*864e5);
+  else{const dt=x=>new Date(x+'T00:00:00').getTime(),n=D.tx.find(t=>t.type===ty(r)&&Number(t.amt)===Number(r.amt)&&(!isT(r)||(t.acc===fa&&t.to===ta))&&Math.abs(dt(t.date)-dt(r.date))<=2*864e5);
    if(n)r.near={date:n.date,note:n.note||'',id:n.id}}});
 }
 function ssMatch(){ssMatchAll()}
-function ssEdit(i){const r=SS.rows[i];if(!r)return;const was=r.dup;ssMatchAll();if(r.dup!==was)r.on=!r.dup&&(SS.mode==='transfer'||!r.income);ssDraw()}
+function ssEdit(i){const r=SS.rows[i];if(!r)return;const was=r.dup;ssMatchAll();if(r.dup!==was)r.on=!r.dup&&(SS.mode==='transfer'||r.tr||!r.income);ssDraw()}
 function ssGlobalCh(){SS.rows.forEach(r=>{r.f=0;r.t=0;r.a=0});ssRematch()}
 function ssRowAcc(i,k,v){const r=SS.rows[i];if(!r)return;r[k]=+v;ssMatchAll();r.on=!r.dup&&(SS.mode==='transfer'||!r.income||k==='a'&&r.on);ssDraw()}
 function ssAccSel(i,k,val){return '<select onchange="ssRowAcc('+i+',\''+k+'\',this.value)" style="flex:1;min-width:0;margin:0;padding:10px 4px;font-size:13px">'+D.acc.filter(a=>a.group!=='emi').map(a=>'<option value="'+a.id+'"'+(a.id===val?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select>'}
-function ssRematch(){ssMatchAll();SS.rows.forEach(r=>{r.on=!r.dup&&(SS.mode==='transfer'||!r.income)});ssDraw()}
+function ssRematch(){ssMatchAll();SS.rows.forEach(r=>{r.on=!r.dup&&(SS.mode==='transfer'||r.tr||!r.income)});ssDraw()}
 function ssMode(m){if(SS.busy)return toast('വായിക്കുന്നു… കാത്തിരിക്കൂ');SS.mode=m;const t=m==='transfer';
  $('ssSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.t==='transfer')===t));
  $('ssToBox').style.display=t?'':'none';$('ssAccL').textContent=t?'From (ഈ അക്കൗണ്ടിൽ നിന്ന്)':'ഏത് അക്കൗണ്ടിലേക്ക് / Account';
@@ -1559,9 +1565,9 @@ function ssDraw(){const b=$('ssRows');
 <input value="${esc(r.name)}" placeholder="${SS.mode==='transfer'?'റിമാർക്ക് / Remark':''}" oninput="SS.rows[${i}].name=this.value" onchange="ssEdit(${i})" style="flex:1;min-width:0;margin:0">
 <input type="number" inputmode="decimal" value="${r.amt}" oninput="SS.rows[${i}].amt=+this.value" onchange="ssEdit(${i})" style="width:92px;flex:none;margin:0"></div>
 <div style="display:flex;gap:6px;margin-top:6px"><input type="date" value="${r.date}" max="${todayStr()}" onchange="SS.rows[${i}].date=this.value;ssEdit(${i})" style="flex:1.4;min-width:0;margin:0;padding:10px 6px;font-size:14px${r.noDate?';border-color:#f59e0b':''}">
-${SS.mode==='transfer'?`<span style="flex:1"></span>`:`<select onchange="SS.rows[${i}].cat=this.value" style="flex:1;min-width:0;margin:0;padding:10px 6px;font-size:14px">${ssCatOpts(r)}</select>`}<button type="button" title="Delete" onclick="ssDelRow(${i})" style="flex:none;border:0;border-radius:10px;background:#fee2e2;color:#b91c1c;padding:0 8px;font-size:16px">🗑</button></div>
-${SS.mode==='transfer'?'':'<div style="display:flex;gap:6px;margin-top:6px;align-items:center"><small style="flex:none;margin:0">🏦</small>'+ssAccSel(i,'a',r.a||+$('ssAcc').value)+'</div>'}
-${SS.mode==='transfer'?'<div style="display:flex;gap:6px;margin-top:6px;align-items:center">'+ssAccSel(i,'f',r.f||+$('ssAcc').value)+'<span>→</span>'+ssAccSel(i,'t',r.t||+$('ssTo').value)+'</div>':''}${(r.income&&SS.mode!=='transfer')?'<small style="color:#059669">⬇ വരവ് / income</small> ':''}${r.dup?'<small style="color:#b45309">⚠ ഇതേ തുക+തീയതി ഇതിനകം ഉണ്ട്'+(r.dupNote?' ('+esc(r.dupNote)+')':'')+'</small> '+((r.mid||r.dupRef)?'<button type="button" class="chip" style="border:0;cursor:pointer" onclick="event.stopPropagation();'+(r.mid?'txInfo('+r.mid+')':'ssView('+i+')')+'">👁 കാണൂ</button>':''):''}${(!r.dup&&r.near)?'<small style="color:#b45309">⚠ ഇതേ തുക '+fd(r.near.date)+'-ൽ ഉണ്ട്'+(r.near.note?' ('+esc(r.near.note)+')':'')+'</small> <button type="button" class="chip" style="border:0;cursor:pointer" onclick="event.stopPropagation();txInfo('+r.near.id+')">👁 കാണൂ</button>':''}${r.noDate?'<small style="color:#b45309">⚠ തീയതി ഒത്തുനോക്കൂ</small>':''}${(r.aliased&&ssNk(r.name)===ssNk(r.aliasTo))?'<small style="color:#2563eb">🔁 '+esc(r.raw)+' → '+esc(r.name)+'</small> ':((r.raw&&ssNk(r.name)&&ssNk(r.name)!==ssNk(r.raw))?'<button type="button" class="chip" style="border:0;cursor:pointer" onclick="aliasLearn('+i+')">🔁 എപ്പോഴും ഇങ്ങനെ / Always</button>':'')}${r.chk?`<small style="color:#b45309">⚠ </small><button type="button" class="chip" style="border:0" onclick="ssCut(${i})">✂ ആദ്യ അക്കം കളയൂ</button>`:''}
+${(SS.mode==='transfer'||r.tr)?`<span style="flex:1"></span>`:`<select onchange="SS.rows[${i}].cat=this.value" style="flex:1;min-width:0;margin:0;padding:10px 6px;font-size:14px">${ssCatOpts(r)}</select>`}<button type="button" title="Delete" onclick="ssDelRow(${i})" style="flex:none;border:0;border-radius:10px;background:#fee2e2;color:#b91c1c;padding:0 8px;font-size:16px">🗑</button></div>
+${SS.mode==='transfer'?'':'<button type="button" class="chip" style="border:0;cursor:pointer;margin-top:6px;'+(r.tr?'background:#2563eb;color:#fff':'')+'" onclick="ssRowTr('+i+')">⇄ Transfer'+(r.tr?' ✔':'')+'</button>'+(r.tr?'<div style="display:flex;gap:6px;margin-top:6px;align-items:center">'+ssSideSel(i,0,ssSides(r)[0])+'<span>→</span>'+ssSideSel(i,1,ssSides(r)[1])+'</div>':'<div style="display:flex;gap:6px;margin-top:6px;align-items:center"><small style="flex:none;margin:0">🏦</small>'+ssAccSel(i,'a',r.a||+$('ssAcc').value)+'</div>')}
+${SS.mode==='transfer'?'<div style="display:flex;gap:6px;margin-top:6px;align-items:center">'+ssAccSel(i,'f',r.f||+$('ssAcc').value)+'<span>→</span>'+ssAccSel(i,'t',r.t||+$('ssTo').value)+'</div>':''}${(r.income&&!r.tr&&SS.mode!=='transfer')?'<small style="color:#059669">⬇ വരവ് / income</small> ':''}${r.dup?'<small style="color:#b45309">⚠ ഇതേ തുക+തീയതി ഇതിനകം ഉണ്ട്'+(r.dupNote?' ('+esc(r.dupNote)+')':'')+'</small> '+((r.mid||r.dupRef)?'<button type="button" class="chip" style="border:0;cursor:pointer" onclick="event.stopPropagation();'+(r.mid?'txInfo('+r.mid+')':'ssView('+i+')')+'">👁 കാണൂ</button>':''):''}${(!r.dup&&r.near)?'<small style="color:#b45309">⚠ ഇതേ തുക '+fd(r.near.date)+'-ൽ ഉണ്ട്'+(r.near.note?' ('+esc(r.near.note)+')':'')+'</small> <button type="button" class="chip" style="border:0;cursor:pointer" onclick="event.stopPropagation();txInfo('+r.near.id+')">👁 കാണൂ</button>':''}${r.noDate?'<small style="color:#b45309">⚠ തീയതി ഒത്തുനോക്കൂ</small>':''}${(r.aliased&&ssNk(r.name)===ssNk(r.aliasTo))?'<small style="color:#2563eb">🔁 '+esc(r.raw)+' → '+esc(r.name)+'</small> ':((r.raw&&ssNk(r.name)&&ssNk(r.name)!==ssNk(r.raw))?'<button type="button" class="chip" style="border:0;cursor:pointer" onclick="aliasLearn('+i+')">🔁 എപ്പോഴും ഇങ്ങനെ / Always</button>':'')}${r.chk?`<small style="color:#b45309">⚠ </small><button type="button" class="chip" style="border:0" onclick="ssCut(${i})">✂ ആദ്യ അക്കം കളയൂ</button>`:''}
 </div>`).join('');
  $('ssSave').style.display=SS.rows.length?'':'none';$('ssDelAll').style.display=SS.rows.length?'':'none';
  const n=SS.rows.filter(r=>r.on).length;$('ssSave').textContent='✔ '+n+' എൻട്രി സേവ് ചെയ്യൂ / Save'}
@@ -1754,9 +1760,11 @@ function stPrint(){if(_stTitle===null)_stTitle=document.title;document.title='Ex
 function ssSave(){const acc=+$('ssAcc').value;if(!acc)return toast('അക്കൗണ്ട് തിരഞ്ഞെടുക്കൂ');
  if(SS.mode==='transfer')return ssSaveTr(acc);
  const rows=SS.rows.filter(r=>r.on);if(!rows.length)return toast('ഒന്നും തിരഞ്ഞെടുത്തിട്ടില്ല');
- for(const r of rows){if(!(r.amt>0))return toast('തുക ശരിയല്ല: '+r.name);if(!r.date||r.date>todayStr())return toast('തീയതി ശരിയല്ല: '+r.name)}
+ for(const r of rows){if(!(r.amt>0))return toast('തുക ശരിയല്ല: '+r.name);if(!r.date||r.date>todayStr())return toast('തീയതി ശരിയല്ല: '+r.name);
+   if(r.tr){const [a,b]=ssSides(r);if(!a||!b||a===b)return toast('From, To — വ്യത്യസ്ത അക്കൗണ്ട് വേണം: '+r.name)}}
  let n=0;const base=Date.now()*1000,ids=[],prev={};
- for(const r of rows){const ty=r.income?'income':'expense';const emo=PMEMO[r.cat]||null;ensureCat(r.cat,emo,ty);
+ for(const r of rows){if(r.tr){const [a,b]=ssSides(r),id=base+(++n);ids.push(id);D.tx.unshift({id,type:'transfer',amt:r.amt,cat:'',acc:a,to:b,date:r.date,note:String(r.name||'').trim()});continue}
+   const ty=r.income?'income':'expense';const emo=PMEMO[r.cat]||null;ensureCat(r.cat,emo,ty);
   const note=String(r.name).trim();
   if(note.length>=2&&!/^other/i.test(r.cat)){const k=note.toLowerCase();if(!(k in prev))prev[k]=D.map[k];D.map[k]=r.cat}
   const nid=base+(++n);ids.push(nid);D.tx.unshift({id:nid,type:ty,amt:r.amt,cat:r.cat,acc:r.a||acc,to:0,date:r.date,note});
