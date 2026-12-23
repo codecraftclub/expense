@@ -796,9 +796,11 @@ function autoCard(){const l=D.rec.filter(r=>r.kind==='auto'),A=D.acc.filter(a=>a
  <small style="color:var(--mute)">ഓരോ മാസവും ഒരു ചെലവ് എൻട്രി തനിയെ ചേരും; ആകെ ചെലവിൽ ഇരട്ടിക്കില്ല.${pm?' ഈ മാസം ഇനി വരാനുള്ളത്: <b>'+inr(pm)+'</b>':''}</small>
  <div id="recForm" style="display:none"><input id="rN" placeholder="പേര്" list="dlNotes" onfocus="fillDL()"><input id="rM" type="number" placeholder="തുക ₹"><select id="rC">${catOpts('expense')}</select><select id="rA">${A.map(a=>`<option value="${a.id}">${esc(a.name)} ${GROUPS[a.group].ic}</option>`).join('')}</select><select id="rF"><option value="monthly">മാസംതോറും</option><option value="yearly">വർഷംതോറും</option></select><small>തുടങ്ങുന്ന തീയതി</small><input id="rS" type="date" value="${todayStr()}"><input id="rK" type="number" placeholder="എത്ര തവണ (ഒഴിച്ചിട്ടാൽ തുടർച്ചയായി)"><button class="btn" onclick="addRec()">സേവ് ചെയ്യുക</button></div>
  ${l.map(r=>{const m=catMeta(r.cat);return `<div class="row"><div class="dot" style="background:${m.c}">${m.ic}</div><div class="grow"><b>${esc(r.name)}</b><small>${r.freq==='yearly'?'വർഷം':'മാസം'}തോറും · ${r.done}${r.count?'/'+r.count:''} തവണ${r.count&&r.done>=r.count?' · കഴിഞ്ഞു':' · അടുത്തത് '+fd(addMonths(r.start,r.done*(r.freq==='yearly'?12:1)))}</small></div><div class="amt">${inr(r.amt)}</div><button class="ib ed" aria-label="Edit" onclick="openRecEdit(${r.id})">${PEN}</button><button class="del" onclick="delRec(${r.id})">×</button></div>`}).join('')||'<div class="empty">+ അമർത്തി ചേർക്കൂ, അല്ലെങ്കിൽ വോയ്സിൽ പറയൂ: "ഇൻഷുറൻസ് മാസം 1000 രൂപ, 12 മാസത്തേക്ക്"</div>'}</div>`}
+const sDate=(a,y,m)=>{const f1=new Date(y,m,1),k=f1.getFullYear()+'-'+String(f1.getMonth()+1).padStart(2,'0');return dOf(f1.getFullYear(),f1.getMonth(),(a.so&&a.so[k])||a.sd)};
+function setSd(id,v){const a=accById(id);if(!a||!v)return;const k=v.slice(0,7),d=+v.slice(8);a.so=a.so||{};if(d===a.sd)delete a.so[k];else a.so[k]=d;a.u=Date.now();save();render();toast('ബിൽ തീയതി മാറ്റി ✔')}
 const cutD=(a,d)=>f(a.sx?new Date(d.getFullYear(),d.getMonth(),d.getDate()-1):d);
 function cardAmts(a){if(!a.sd||!a.dd)return null;
- const n=new Date(),Y=n.getFullYear(),M=n.getMonth();let ls=dOf(Y,M,a.sd);if(ls>n)ls=dOf(Y,M-1,a.sd);
+ const n=new Date(),Y=n.getFullYear(),M=n.getMonth();let ls=sDate(a,Y,M);if(ls>n)ls=sDate(a,Y,M-1);
  const LC=cutD(a,ls);let cb=Math.max(0,-a.open),cy=0,pay=0;
  D.tx.forEach(t=>{if(a.asOn&&t.date<=a.asOn)return;if((t.type==='expense'||t.type==='transfer')&&t.acc==a.id){t.date<=LC?cb+=t.amt:cy+=t.amt}
   if((t.type==='income'&&t.acc==a.id)||(t.type==='transfer'&&t.to==a.id))pay+=t.amt});
@@ -806,13 +808,13 @@ function cardAmts(a){if(!a.sd||!a.dd)return null;
 function cardTotals(list){let b=0,u=0;list.forEach(a=>{const x=cardAmts(a);if(x){b+=x.billed;u+=x.cy}});
  return `<div class="cinfo" style="grid-template-columns:1fr 1fr;margin:4px 0 6px"><div><small>Billed</small><b>${inr(b)}</b></div><div><small>Unbilled</small><b>${inr(u)}</b></div></div>`}
 function cardHtml(a){if(!a.sd||!a.dd)return '';
- const n=new Date(),Y=n.getFullYear(),M=n.getMonth();let ls=dOf(Y,M,a.sd);if(ls>n)ls=dOf(Y,M-1,a.sd);
- const due=dOf(ls.getFullYear(),ls.getMonth()+(a.dd>a.sd?0:1),a.dd),L=f(ls),LC=cutD(a,ls),nb=dOf(ls.getFullYear(),ls.getMonth()+1,a.sd);
+ const n=new Date(),Y=n.getFullYear(),M=n.getMonth();let ls=sDate(a,Y,M);if(ls>n)ls=sDate(a,Y,M-1);
+ const due=dOf(ls.getFullYear(),ls.getMonth()+(a.dd>a.sd?0:1),a.dd),L=f(ls),LC=cutD(a,ls),nb=sDate(a,ls.getFullYear(),ls.getMonth()+1);
  let cb=Math.max(0,-a.open),cy=0,pay=0;
  D.tx.forEach(t=>{if(a.asOn&&t.date<=a.asOn)return;if((t.type==='expense'||t.type==='transfer')&&t.acc==a.id){t.date<=LC?cb+=t.amt:cy+=t.amt}
   if((t.type==='income'&&t.acc==a.id)||(t.type==='transfer'&&t.to==a.id))pay+=t.amt});
  const billed=Math.max(0,cb-pay),days=Math.ceil((due-new Date(Y,M,n.getDate()))/864e5),paid=cb>0&&billed===0,nd=Math.ceil((nb-new Date(Y,M,n.getDate()))/864e5);
- return `<div class="cinfo"><div style="cursor:pointer" onclick="cardBreak(${a.id})"><small>Billed 🔍</small><b>${paid?'✔ Paid':inr(billed)}</b></div>${billed===0?`<div><small>അടുത്ത ബിൽ ${f(nb)}</small><b>${nd} ദിവസം</b></div>`:''}${billed===0?'':`<div><small>അവസാന തീയതി ${f(due)}</small><b style="color:${days<=3&&!paid?'#e11d48':'inherit'}">${days<0?'കഴിഞ്ഞു':days+' ദിവസം'}</b></div>`}<div><small>Unbilled</small><b>${inr(cy)}</b></div>${billed>0?`<button class="add" style="grid-column:1/-1" onclick="openPay(${a.id},${billed})">✔ Paid ആക്കൂ</button>`:''}</div>`}
+ return `<div class="cinfo"><div style="cursor:pointer" onclick="cardBreak(${a.id})"><small>Billed 🔍</small><b>${paid?'✔ Paid':inr(billed)}</b></div>${billed===0?`<div><small>അടുത്ത ബിൽ ${f(nb)}</small><b>${nd} ദിവസം</b></div>`:''}${billed===0?'':`<div><small>അവസാന തീയതി ${f(due)}</small><b style="color:${days<=3&&!paid?'#e11d48':'inherit'}">${days<0?'കഴിഞ്ഞു':days+' ദിവസം'}</b></div>`}<div><small>Unbilled</small><b>${inr(cy)}</b></div>${billed>0?`<button class="add" style="grid-column:1/-1" onclick="openPay(${a.id},${billed})">✔ Paid ആക്കൂ</button>`:''}<label style="grid-column:1/-1"><small>ഈ മാസത്തെ സ്റ്റേറ്റ്മെൻറ് വന്ന തീയതി</small><input type="date" value="${f(sDate(a,Y,M))}" min="${f(new Date(Y,M,1))}" max="${f(new Date(Y,M+1,0))}" onchange="setSd(${a.id},this.value)"></label></div>`}
 
 /* ---------- Reports ---------- */
 const MN=['ജനു','ഫെബ്','മാർ','ഏപ്രി','മേയ്','ജൂൺ','ജൂലൈ','ഓഗ','സെപ്','ഒക്ടോ','നവം','ഡിസം'];
@@ -893,10 +895,10 @@ function openAccTx(id,keep){const a=accById(id);if(!a)return;if(!keep||amId!==id
  let l=D.tx.filter(t=>t.acc==id||(t.type==='transfer'&&t.to==id));let ex=0,inc=0,tro=0,tri=0;
  $('amTitle').textContent=GROUPS[a.group].ic+' '+a.name;
  const cyc=a.group==='card'&&a.sd>0,groups=[];let curG=null,plain='';
- const cyS=d=>{const p=String(d).split('-'),y=+p[0],m=+p[1]-1;let s=dOf(y,m,a.sd);if(a.sx?String(d)>=f(s):String(d)>f(s))s=dOf(y,m+1,a.sd);return f(s)};
+ const cyS=d=>{const p=String(d).split('-'),y=+p[0],m=+p[1]-1;let s=sDate(a,y,m);if(a.sx?String(d)>=f(s):String(d)>f(s))s=sDate(a,y,m+1);return f(s)};
  let tgt='',barL;
- if(cyc){const cu=cyS(todayStr()).split('-');const bd=dOf(+cu[0],+cu[1]-1+accOff,a.sd);tgt=f(bd);l=l.filter(t=>cyS(t.date)===tgt);
-  const pb=dOf(bd.getFullYear(),bd.getMonth()-1,a.sd),sd0=new Date(pb.getFullYear(),pb.getMonth(),pb.getDate()+(a.sx?0:1));barL='💳 '+fd(f(sd0))+' → '+fd(cutD(a,bd))}
+ if(cyc){const cu=cyS(todayStr()).split('-');const bd=sDate(a,+cu[0],+cu[1]-1+accOff);tgt=f(bd);l=l.filter(t=>cyS(t.date)===tgt);
+  const pb=sDate(a,bd.getFullYear(),bd.getMonth()-1),sd0=new Date(pb.getFullYear(),pb.getMonth(),pb.getDate()+(a.sx?0:1));barL='💳 '+fd(f(sd0))+' → '+fd(cutD(a,bd))}
  else{l=l.filter(t=>mOf(t.date)===mk(accOff));barL=periodLabel(accOff)}
  l.forEach(t=>{const inn=(t.type==='income'&&t.acc==id)||(t.type==='transfer'&&t.to==id&&t.acc!=id),isT=t.type==='transfer';if(isT){inn?tri+=t.amt:tro+=t.amt}else if(inn)inc+=t.amt;else ex+=t.amt;
   const m=t.type==='transfer'?{ic:'⇄',c:'#2563eb'}:catMeta(t.cat);
@@ -905,7 +907,7 @@ function openAccTx(id,keep){const a=accById(id);if(!a)return;if(!keep||amId!==id
   if(cyc){const k=cyS(t.date);if(!curG||curG.k!==k){curG={k,ex:0,inc:0,h:''};groups.push(curG)}if(inn)curG.inc+=t.amt;else if(!isT)curG.ex+=t.amt;curG.h+=h}else plain+=h});
  if(cyc&&!groups.length)groups.push({k:tgt,ex:0,inc:0,h:''});
  let html=plain;
- if(cyc){html=groups.map(g=>{const sp=g.k.split('-'),S=new Date(+sp[0],+sp[1]-1,+sp[2]),P=dOf(S.getFullYear(),S.getMonth()-1,a.sd),st=new Date(P.getFullYear(),P.getMonth(),P.getDate()+(a.sx?0:1));
+ if(cyc){html=groups.map(g=>{const sp=g.k.split('-'),S=new Date(+sp[0],+sp[1]-1,+sp[2]),P=sDate(a,S.getFullYear(),S.getMonth()-1),st=new Date(P.getFullYear(),P.getMonth(),P.getDate()+(a.sx?0:1));
    const due=a.dd>0?dOf(S.getFullYear(),S.getMonth()+(a.dd>a.sd?0:1),a.dd):null,open=g.k>=todayStr();
    return `<div style="margin:16px 0 4px;padding:8px 10px;border-top:3px dashed ${open?'#16a34a':'#ef4444'};background:${open?'#f0fdf4':'#fff5f5'};border-radius:10px;font-size:12.5px;line-height:1.5"><b>${open?'🟢 നടപ്പ് സൈക്കിൾ (അടുത്ത ബില്ലിൽ വരും)':'🧾 ബിൽ സൈക്കിൾ'}</b><br>${fd(f(st))} → ${fd(cutD(a,S))}<br>ബിൽ തീയതി ${fd(g.k)}${due?' · അവസാന തീയതി '+fd(f(due)):''}<br>ചെലവ്: <b>${inr(g.ex)}</b>${g.inc?' · അടവ്/വരവ്: <b>'+inr(g.inc)+'</b>':''}</div>`+(g.h||'<div class="empty">ഈ സൈക്കിളിൽ ഇടപാടുകൾ ഒന്നുമില്ല</div>')}).join('')}
  const nb='border:0;background:#f1f3f9;color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:18px;padding:0;flex:none';
@@ -934,8 +936,8 @@ let cbId=0;
 function cbClose(){$('cbmodal').style.display='none'}
 function cbDel(id){delTx(id);cardBreak(cbId)}
 function cardBreak(id){const a=accById(id);if(!a)return;cbId=id;
- const n=new Date(),Y=n.getFullYear(),M=n.getMonth();let ls=dOf(Y,M,a.sd);if(ls>n)ls=dOf(Y,M-1,a.sd);
- const pd=dOf(ls.getFullYear(),ls.getMonth()-1,a.sd),L=f(ls),pv=f(pd),LC=cutD(a,ls),pvC=cutD(a,pd);
+ const n=new Date(),Y=n.getFullYear(),M=n.getMonth();let ls=sDate(a,Y,M);if(ls>n)ls=sDate(a,Y,M-1);
+ const pd=sDate(a,ls.getFullYear(),ls.getMonth()-1),L=f(ls),pv=f(pd),LC=cutD(a,ls),pvC=cutD(a,pd);
  const op=Math.max(0,-a.open);let old=0,cyc=0,pay=0;const lo=[],lc=[],lp=[],cnt={};
  D.tx.forEach(t=>{if(a.asOn&&t.date<=a.asOn)return;
   if((t.type==='expense'||t.type==='transfer')&&t.acc==a.id){const k=t.type+'|'+t.amt+'|'+t.date+'|'+t.to;cnt[k]=(cnt[k]||0)+1;
@@ -1366,6 +1368,8 @@ Keywords ചേർക്കുക¦Add keywords
 ഒഴിവാക്കൂ¦Clear
 As on date (ഓപ്ഷണൽ)¦As on date (optional)
 ഒഴിച്ചിട്ടാൽ: ഈ തുക ഇപ്പോഴത്തെ ബാലൻസ് ആകും. തീയതി നൽകിയാൽ: ആ തീയതിയിലെ ബാലൻസ് ഇതാണ്; അതിനു ശേഷമുള്ള ഇടപാടുകൾ മാത്രം ചേർത്ത് ഇപ്പോഴത്തേത് കണക്കാക്കും.¦If left empty: this amount becomes the current balance. If a date is given: this is the balance on that date; only transactions after it are added to get the current balance.
+ഈ മാസത്തെ സ്റ്റേറ്റ്മെൻറ് വന്ന തീയതി¦This month's statement date
+ബിൽ തീയതി മാറ്റി ✔¦Statement date changed ✔
 ബിൽ തീയതി (മാസത്തിലെ ദിവസം 1-31)¦Bill date (day of month, 1-31)
 അവസാന തീയതി (ദിവസം 1-31)¦Due date (day of month, 1-31)
 ബിൽ തീയതി: ¦Bill date: 
@@ -1633,7 +1637,7 @@ async function ssRun(files){files=[...(files||[])];if(!files.length||SS.busy)ret
    worker=await Tesseract.createWorker('eng',1,{langPath:'https://tessdata.projectnaptha.com/4.0.0_fast',logger:m=>{if(m.status==='recognizing text')msg('വായിക്കുന്നു… '+lab+' · '+Math.round((m.progress||0)*100)+'%')}});
    await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});return worker};
   const addRows=(TXT,sid)=>{
-   const newR=[];ssParse(TXT).forEach(r=>{r.src=sid;r.raw=r.name;{const al=aliasFor(r.name);if(al&&al.to){r.name=al.to;r.aliased=1;r.aliasTo=al.to;if(!r.income&&al.cat)r.aliasCat=al.cat}}{const ac=accById(acc);if(r.stmt&&ac&&ac.sx&&ac.sd&&r.date&&/emi|interest|gst|fee|charge/i.test(r.name)&&+r.date.slice(8)===ac.sd){const p=r.date.split('-');r.date=f(new Date(+p[0],+p[1]-1,+p[2]-1))}}r.cat=ssCatFor(r);r.noDate=!r.date||!!r.guess;if(!r.date)r.date=todayStr();if(r.date>todayStr())r.date=todayStr();
+   const newR=[];ssParse(TXT).forEach(r=>{r.src=sid;r.raw=r.name;{const al=aliasFor(r.name);if(al&&al.to){r.name=al.to;r.aliased=1;r.aliasTo=al.to;if(!r.income&&al.cat)r.aliasCat=al.cat}}{const ac=accById(acc);if(r.stmt&&ac&&ac.sx&&ac.sd&&r.date&&/emi|interest|gst|fee|charge/i.test(r.name)&&r.date===f(sDate(ac,+r.date.slice(0,4),+r.date.slice(5,7)-1))){const p=r.date.split('-');r.date=f(new Date(+p[0],+p[1]-1,+p[2]-1))}}r.cat=ssCatFor(r);r.noDate=!r.date||!!r.guess;if(!r.date)r.date=todayStr();if(r.date>todayStr())r.date=todayStr();
     SS.rows.push(r);newR.push(r)});
    ssMatchAll();newR.forEach(r=>{r.on=!r.dup&&(SS.mode==='transfer'||!r.income)});return newR.length};
   for(let cur=0;cur<files.length;cur++){
