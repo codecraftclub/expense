@@ -258,7 +258,7 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
   <small>ബിൽ തീയതിയിലെ (ഉദാ: 21) ഇടപാടുകൾ</small><select id="aeSx"><option value="0">ആ ബില്ലിൽ ഉൾപ്പെടുത്തുക (21 ഉൾപ്പെടെ)</option><option value="1">അടുത്ത ബില്ലിൽ ഉൾപ്പെടുത്തുക (20 വരെ മാത്രം)</option></select><button type="button" class="btn sec" id="aeSdt">📅 Statement തീയതികൾ</button></div>
  <small>Keywords (കോമ ഇട്ട്)</small><input id="aeKw" autocomplete="off">
  <button class="btn" onclick="saveAccEdit()">സേവ് ചെയ്യുക</button><button class="btn sec" onclick="closeAccEdit()">റദ്ദാക്കുക</button></div></div>
-<div id="sdmodal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;align-items:flex-end;justify-content:center"><div class="sheet" style="max-height:92vh;overflow:auto;width:100%;max-width:520px;background:var(--card,#fff);padding:16px;border-radius:20px 20px 0 0"><h3>📅 Statement തീയതികൾ</h3><div id="sdList"></div><button class="btn sec" onclick="$('sdmodal').style.display='none'">അടയ്ക്കുക</button></div></div>
+<div id="sdmodal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;align-items:flex-end;justify-content:center"><div class="sheet" style="max-height:92vh;overflow:auto;width:100%;max-width:520px;background:var(--card,#fff);padding:16px;border-radius:20px 20px 0 0"><h3 id="sdTitle"></h3><div id="sdList"></div><button class="btn sec" onclick="$('sdmodal').style.display='none'">അടയ്ക്കുക</button></div></div>
 <div id="ccmodal" onclick="if(event.target===this)closeCC()"><div class="sheet" style="max-height:92vh;overflow:auto"><h3 id="ccTitle">✎ മാറ്റാം · Expense</h3><div id="ccInfo" style="font-size:14px;margin:4px 0 6px"></div>
  <small>തുക ₹ / Amount</small><input id="ccAmt" type="number" inputmode="decimal">
  <small>തീയതി / Date</small><input id="ccDate" type="date">
@@ -831,7 +831,13 @@ const bDate=(a,t)=>{if(!t.nx||t.acc!=a.id)return t.date;const c=cyE(a,t.date),e=
 const dueOf=(a,x)=>{const o=a.du&&a.du[mKey(x)];return o?new Date(o+'T00:00:00'):dOf(x.getFullYear(),x.getMonth()+(a.dd>a.sd?0:1),a.dd)};
 function nxToggle(id){const t=D.tx.find(x=>x.id===id);if(!t)return;t.nx=t.nx?0:1;t.u=Date.now();save();render();openAccTx(t.acc);toast(t.nx?'അടുത്ത ബില്ലിലേക്ക് മാറ്റി ✔':'തിരികെ വെച്ചു ✔')}
 let sdId=0;
-function openSdt(id){sdId=id;sdDraw();$('sdmodal').style.display='flex'}
+function unbView(id){const a=accById(id);if(!a||!a.sd)return;
+ const n=new Date();let ls=sDate(a,n.getFullYear(),n.getMonth());if(ls>n)ls=sDate(a,n.getFullYear(),n.getMonth()-1);const LC=cutD(a,ls);
+ const l=D.tx.filter(t=>!(a.asOn&&t.date<=a.asOn)&&(t.type==='expense'||t.type==='transfer')&&t.acc==a.id&&bDate(a,t)>LC).sort((x,y)=>String(y.date).localeCompare(String(x.date)));
+ $('sdTitle').textContent='Unbilled · '+a.name;
+ $('sdList').innerHTML=`<small>${fd(LC)} വരെയുള്ളത് കഴിഞ്ഞ ബില്ലിൽ. അതിന് ശേഷമുള്ളവ:</small><h3>ആകെ ${inr(l.reduce((q,t)=>q+t.amt,0))} (${l.length})</h3>`+l.map(t=>`<div class="row"><div class="grow"><b>${esc(t.note||(t.type==='transfer'?'Transfer':t.cat))}</b><small>${fd(t.date)} · ${esc(t.type==='transfer'?'Transfer':t.cat)}${t.nx?' · ⏭ മാറ്റിയത്':''}</small></div><b>${inr(t.amt)}</b></div>`).join('');
+ $('sdmodal').style.display='flex'}
+function openSdt(id){$('sdTitle').textContent='📅 ഈ മാസത്തെ തീയതി';sdId=id;sdDraw();$('sdmodal').style.display='flex'}
 function sdDraw(){const a=accById(sdId);if(!a||!a.sd)return $('sdList').innerHTML='<div class="empty">ആദ്യം ബിൽ തീയതി സേവ് ചെയ്യൂ</div>';
  const n=new Date();let h='';
  for(const i of [0]){const m=new Date(n.getFullYear(),n.getMonth()+i,1),Y=m.getFullYear(),M=m.getMonth(),k=mKey(m),E=sDate(a,Y,M),P=sDate(a,Y,M-1),st=new Date(P.getFullYear(),P.getMonth(),P.getDate()+(a.sx?0:1)),L=cutD(a,E),S=f(st);
@@ -861,7 +867,7 @@ function cardHtml(a){if(!a.sd||!a.dd)return '';
  D.tx.forEach(t=>{if(a.asOn&&t.date<=a.asOn)return;if((t.type==='expense'||t.type==='transfer')&&t.acc==a.id){bDate(a,t)<=LC?cb+=t.amt:cy+=t.amt}
   if((t.type==='income'&&t.acc==a.id)||(t.type==='transfer'&&t.to==a.id))pay+=t.amt});
  const billed=Math.max(0,cb-pay),days=Math.ceil((due-new Date(Y,M,n.getDate()))/864e5),paid=cb>0&&billed===0,nd=Math.ceil((nb-new Date(Y,M,n.getDate()))/864e5);
- return `<div class="cinfo"><div style="cursor:pointer" onclick="cardBreak(${a.id})"><small>Billed 🔍</small><b>${paid?'✔ Paid':inr(billed)}</b></div>${billed===0?`<div><small>അടുത്ത ബിൽ ${f(nb)}</small><b>${nd} ദിവസം</b></div>`:''}${billed===0?'':`<div><small>അവസാന തീയതി ${f(due)}</small><b style="color:${days<=3&&!paid?'#e11d48':'inherit'}">${days<0?'കഴിഞ്ഞു':days+' ദിവസം'}</b></div>`}<div><small>Unbilled</small><b>${inr(cy)}</b></div>${billed>0?`<button class="add" style="grid-column:1/-1" onclick="openPay(${a.id},${billed})">✔ Paid ആക്കൂ</button>`:''}<button type="button" class="add" style="grid-column:1/-1" onclick="openSdt(${a.id})">📅 ഈ മാസത്തെ തീയതി മാറ്റൂ</button></div>`}
+ return `<div class="cinfo"><div style="cursor:pointer" onclick="cardBreak(${a.id})"><small>Billed 🔍</small><b>${paid?'✔ Paid':inr(billed)}</b></div>${billed===0?`<div><small>അടുത്ത ബിൽ ${f(nb)}</small><b>${nd} ദിവസം</b></div>`:''}${billed===0?'':`<div><small>അവസാന തീയതി ${f(due)}</small><b style="color:${days<=3&&!paid?'#e11d48':'inherit'}">${days<0?'കഴിഞ്ഞു':days+' ദിവസം'}</b></div>`}<div style="cursor:pointer" onclick="unbView(${a.id})"><small>Unbilled 🔍</small><b>${inr(cy)}</b></div>${billed>0?`<button class="add" style="grid-column:1/-1" onclick="openPay(${a.id},${billed})">✔ Paid ആക്കൂ</button>`:''}<button type="button" class="add" style="grid-column:1/-1" onclick="openSdt(${a.id})">📅 ഈ മാസത്തെ തീയതി മാറ്റൂ</button></div>`}
 
 /* ---------- Reports ---------- */
 const MN=['ജനു','ഫെബ്','മാർ','ഏപ്രി','മേയ്','ജൂൺ','ജൂലൈ','ഓഗ','സെപ്','ഒക്ടോ','നവം','ഡിസം'];
