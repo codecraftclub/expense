@@ -834,10 +834,10 @@ let sdId=0;
 function openSdt(id){sdId=id;sdDraw();$('sdmodal').style.display='flex'}
 function sdDraw(){const a=accById(sdId);if(!a||!a.sd)return $('sdList').innerHTML='<div class="empty">ആദ്യം ബിൽ തീയതി സേവ് ചെയ്യൂ</div>';
  const n=new Date();let h='';
- for(let i=1;i>=-10;i--){const m=new Date(n.getFullYear(),n.getMonth()+i,1),Y=m.getFullYear(),M=m.getMonth(),k=mKey(m),E=sDate(a,Y,M),P=sDate(a,Y,M-1),st=new Date(P.getFullYear(),P.getMonth(),P.getDate()+(a.sx?0:1)),L=cutD(a,E),S=f(st);
+ for(const i of [0]){const m=new Date(n.getFullYear(),n.getMonth()+i,1),Y=m.getFullYear(),M=m.getMonth(),k=mKey(m),E=sDate(a,Y,M),P=sDate(a,Y,M-1),st=new Date(P.getFullYear(),P.getMonth(),P.getDate()+(a.sx?0:1)),L=cutD(a,E),S=f(st);
   const sum=D.tx.reduce((q,t)=>{if((t.type==='expense'||t.type==='transfer')&&t.acc==a.id){const d=bDate(a,t);if(d>=S&&d<=L)q+=t.amt}return q},0),tot=(a.tot||{})[k],df=tot!=null?Math.round((tot-sum)*100)/100:0;
   const inp=(l,v,fn)=>`<label style="display:block"><small>${l}</small><input type="date" value="${v}" onchange="${fn}('${k}',this.value)"></label>`;
-  h+=`<div style="border:1.5px solid var(--line);border-radius:12px;padding:8px;margin-top:8px"><b>${k.slice(5)}/${Y} ബിൽ</b>${inp('Start date',S,'sdStart')}${inp('End date (statement തീയതി)',f(E),'sdEnd')}${a.dd?inp('Due date',f(dueOf(a,E)),'sdDue'):''}<small>Statement-ലെ ആകെ ചെലവ് ₹</small><input type="number" inputmode="decimal" value="${tot??''}" onchange="sdTot('${k}',this.value)"><small>ആപ്പിലെ ചെലവ്: <b>${inr(sum)}</b>${tot!=null?(df?` · <b style="color:#b91c1c">വ്യത്യാസം ${inr(Math.abs(df))} ${df>0?'കുറവ്':'കൂടുതൽ'}</b>`:' · ✔ ഒക്കുന്നു'):''}</small></div>`}
+  h+=`<div style="border:1.5px solid var(--line);border-radius:12px;padding:8px;margin-top:8px"><b>${k.slice(5)}/${Y} ബിൽ</b>${inp('Start date',S,'sdStart')}${inp('End date (statement തീയതി)',f(E),'sdEnd')}${a.dd?inp('Due date',f(dueOf(a,E)),'sdDue'):''}</div>`}
  $('sdList').innerHTML=h}
 function sdSave(a){a.u=Date.now();save();render();sdDraw()}
 function sdSet(k,d){const a=accById(sdId);a.so=a.so||{};if(d===a.sd)delete a.so[k];else a.so[k]=d;sdSave(a)}
@@ -861,7 +861,7 @@ function cardHtml(a){if(!a.sd||!a.dd)return '';
  D.tx.forEach(t=>{if(a.asOn&&t.date<=a.asOn)return;if((t.type==='expense'||t.type==='transfer')&&t.acc==a.id){bDate(a,t)<=LC?cb+=t.amt:cy+=t.amt}
   if((t.type==='income'&&t.acc==a.id)||(t.type==='transfer'&&t.to==a.id))pay+=t.amt});
  const billed=Math.max(0,cb-pay),days=Math.ceil((due-new Date(Y,M,n.getDate()))/864e5),paid=cb>0&&billed===0,nd=Math.ceil((nb-new Date(Y,M,n.getDate()))/864e5);
- return `<div class="cinfo"><div style="cursor:pointer" onclick="cardBreak(${a.id})"><small>Billed 🔍</small><b>${paid?'✔ Paid':inr(billed)}</b></div>${billed===0?`<div><small>അടുത്ത ബിൽ ${f(nb)}</small><b>${nd} ദിവസം</b></div>`:''}${billed===0?'':`<div><small>അവസാന തീയതി ${f(due)}</small><b style="color:${days<=3&&!paid?'#e11d48':'inherit'}">${days<0?'കഴിഞ്ഞു':days+' ദിവസം'}</b></div>`}<div><small>Unbilled</small><b>${inr(cy)}</b></div>${billed>0?`<button class="add" style="grid-column:1/-1" onclick="openPay(${a.id},${billed})">✔ Paid ആക്കൂ</button>`:''}<label style="grid-column:1/-1"><small>ഈ മാസത്തെ സ്റ്റേറ്റ്മെൻറ് വന്ന തീയതി</small><input type="date" value="${f(sDate(a,Y,M))}" min="${f(new Date(Y,M,1))}" max="${f(new Date(Y,M+1,0))}" onchange="setSd(${a.id},this.value)"></label></div>`}
+ return `<div class="cinfo"><div style="cursor:pointer" onclick="cardBreak(${a.id})"><small>Billed 🔍</small><b>${paid?'✔ Paid':inr(billed)}</b></div>${billed===0?`<div><small>അടുത്ത ബിൽ ${f(nb)}</small><b>${nd} ദിവസം</b></div>`:''}${billed===0?'':`<div><small>അവസാന തീയതി ${f(due)}</small><b style="color:${days<=3&&!paid?'#e11d48':'inherit'}">${days<0?'കഴിഞ്ഞു':days+' ദിവസം'}</b></div>`}<div><small>Unbilled</small><b>${inr(cy)}</b></div>${billed>0?`<button class="add" style="grid-column:1/-1" onclick="openPay(${a.id},${billed})">✔ Paid ആക്കൂ</button>`:''}<button type="button" class="add" style="grid-column:1/-1" onclick="openSdt(${a.id})">📅 ഈ മാസത്തെ തീയതി മാറ്റൂ</button></div>`}
 
 /* ---------- Reports ---------- */
 const MN=['ജനു','ഫെബ്','മാർ','ഏപ്രി','മേയ്','ജൂൺ','ജൂലൈ','ഓഗ','സെപ്','ഒക്ടോ','നവം','ഡിസം'];
