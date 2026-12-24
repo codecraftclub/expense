@@ -150,8 +150,9 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
 <section class="tab" id="set">
   <div id="setMenu" class="ssub">
     <div class="card" style="padding:6px 16px">
-      <div class="row" style="cursor:pointer" onclick="setSub('cat')"><div class="dot" style="background:#f59e0b">🏷</div><div class="grow"><b>Category settings</b><small>Category, keywords</small></div><span style="color:var(--mute);font-size:22px">›</span></div>
-      <div class="row" style="cursor:pointer" onclick="setSub('acc')"><div class="dot" style="background:#2563eb">🏦</div><div class="grow"><b>Account settings</b><small>Accounts, balance, bill date, keywords</small></div><span style="color:var(--mute);font-size:22px">›</span></div>
+      <div class="row" style="cursor:pointer" onclick="setSub('cat')"><div class="dot" style="background:#f59e0b">🏷</div><div class="grow"><b>Category settings</b><small>Category</small></div><span style="color:var(--mute);font-size:22px">›</span></div>
+      <div class="row" style="cursor:pointer" onclick="setSub('acc')"><div class="dot" style="background:#2563eb">🏦</div><div class="grow"><b>Account settings</b><small>Accounts, balance, bill date</small></div><span style="color:var(--mute);font-size:22px">›</span></div>
+      <div class="row" style="cursor:pointer" onclick="openKwPage()"><div class="dot" style="background:#0d9488">🔑</div><div class="grow"><b>Keywords</b><small>Category, Account, Transfer</small></div><span style="color:var(--mute);font-size:22px">›</span></div>
       <div class="row" style="cursor:pointer" onclick="setSub('month')"><div class="dot" style="background:#059669">📅</div><div class="grow"><b>Month settings</b><small>Month starting date</small></div><span style="color:var(--mute);font-size:22px">›</span></div>
       <div class="row" style="cursor:pointer" onclick="setSub('lang')"><div class="dot" style="background:#8b5cf6">🌐</div><div class="grow"><b>App language</b><small>ആപ്പ് ഭാഷ</small></div><span style="color:var(--mute);font-size:22px">›</span></div>
       <div class="row" style="cursor:pointer" onclick="setSub('exp')"><div class="dot" style="background:#0ea5e9">📤</div><div class="grow"><b>Export / Backup</b><small>CSV, JSON ഡൗൺലോഡ്</small></div><span style="color:var(--mute);font-size:22px">›</span></div>
@@ -167,14 +168,13 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
     <div class="card"><h3>🏷 Category settings</h3>
       <small style="color:var(--mute)">Category-കൾ ചേർക്കാനും keywords ചേർക്കാനും ഇവിടെ തൊടൂ.</small>
       <button class="btn" onclick="openCat()">➕ Add Category</button>
-      <button class="btn sec" onclick="openCat(1)">🔑 Add Extra Keywords</button></div>
+      <button class="btn sec" onclick="openKwPage('c')">🔑 Add Extra Keywords</button></div>
   </div>
 
   <div id="setAcc" class="ssub" style="display:none"><button class="btn sec" style="margin:0 0 12px" onclick="setSub('')">← Settings</button>
     <div class="card"><h3>🏦 എന്റെ അക്കൗണ്ടുകൾ</h3><small style="color:var(--mute)">ഏതെങ്കിലും അക്കൗണ്ട് തൊട്ടാൽ ബാലൻസ്, ബിൽ തീയതി, As on date എന്നിവ മാറ്റാം.</small>
       <div id="setAccList" style="margin-top:6px"></div></div>
-    <div class="card"><h3>🔑 Account Keywords</h3><small style="color:var(--mute)">അക്കൗണ്ട് പറയുമ്പോൾ ഉപയോഗിക്കുന്ന വാക്കുകൾ ഇവിടെ ചേർക്കാം.</small>
-      <select id="akAcc" onchange="akLoad(1)"></select><div id="akChips"></div><input id="akIn" placeholder="വാക്കുകൾ (കോമ ഇട്ട്)"><button class="btn" onclick="saveAk()">Keywords ചേർക്കുക</button></div>
+    
   </div>
 
   <div id="setMonth" class="ssub" style="display:none"><button class="btn sec" style="margin:0 0 12px" onclick="setSub('')">← Settings</button>
@@ -194,6 +194,18 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
       <button class="btn sec" onclick="exportJSON()">💾 Full backup (JSON)</button>
       <div id="expInfo" style="margin-top:10px;font-size:13px;color:var(--mute)"></div></div>
   </div>
+<div id="setKw" class="ssub" style="display:none"><button class="btn sec" style="margin:0 0 12px" onclick="setSub('')">← Settings</button>
+<div class="seg" id="kwSeg" style="margin:0 0 10px"><button type="button" data-t="c" onclick="kwTab('c')">🏷 Category</button><button type="button" data-t="a" onclick="kwTab('a')">🏦 Account</button><button type="button" data-t="t" onclick="kwTab('t')">⇄ Transfer</button></div>
+<div id="kwP_c"><div id="xkBox" class="card"><h3 style="font-size:14px">🔑 Category Keywords</h3>
+  <small style="color:var(--mute)">Category തിരഞ്ഞെടുക്കൂ</small><select id="xkCat" onchange="xkLoad(1)"></select>
+  <div id="xkHint" style="font-size:12px;color:var(--mute);margin:6px 0 0"></div><div id="xkChips"></div>
+  <input id="xkIn" placeholder="ഈ category-യിലേക്ക് പോകേണ്ട കൂടുതൽ വാക്കുകൾ (കോമ ഇട്ട്)">
+  <small style="color:var(--mute)">ഈ വാക്കുകൾ ടൈപ്പ് ചെയ്താൽ/പറഞ്ഞാൽ ഈ category-യിലേക്ക് തനിയെ പോകും.</small>
+  <button class="btn" onclick="saveXk()">Extra keywords സേവ് ചെയ്യുക</button></div></div><div id="kwP_a"><div class="card"><h3>🔑 Account Keywords</h3><small style="color:var(--mute)">അക്കൗണ്ട് പറയുമ്പോൾ ഉപയോഗിക്കുന്ന വാക്കുകൾ ഇവിടെ ചേർക്കാം.</small>
+      <select id="akAcc" onchange="akLoad(1)"></select><div id="akChips"></div><input id="akIn" placeholder="വാക്കുകൾ (കോമ ഇട്ട്)"><button class="btn" onclick="saveAk()">Keywords ചേർക്കുക</button></div></div>
+<div id="kwP_t"><div class="card"><h3>⇄ Transfer Keywords</h3><small style="color:var(--mute)">സ്ക്രീൻഷോട്ട് / PDF-ലെ പേരിൽ ഈ വാക്ക് കണ്ടാൽ തനിയെ Transfer ആകും.</small>
+<input id="tkW" placeholder="വാക്കുകൾ (കോമ ഇട്ട്)" autocomplete="off"><small>From</small><select id="tkF"></select><small>To</small><select id="tkT"></select>
+<button class="btn" onclick="saveTk()">Keywords ചേർക്കുക</button><div id="tkList"></div></div></div></div>
   <div id="setAlias" class="ssub" style="display:none"><button class="btn sec" style="margin:0 0 12px" onclick="setSub('')">← Settings</button>
     <div class="card"><h3>🔁 പേര് മാപ്പ് / Name map</h3><small style="color:var(--mute)">Paytm / ബാങ്കിൽ വരുന്ന പേര് → ആപ്പിൽ എഴുതേണ്ട പേര്. സ്ക്രീൻഷോട്ട് / PDF ഇമ്പോർട്ട് ചെയ്യുമ്പോൾ പേര് തനിയെ മാറും. ഇമ്പോർട്ട് ലിസ്റ്റിൽ പേര് മാറ്റിയിട്ട് “🔁 എപ്പോഴും ഇങ്ങനെ” അമർത്തിയാലും ഇവിടെ ചേരും.</small>
       <input id="alFrom" placeholder="വരുന്ന പേര് / Name as it appears">
@@ -230,12 +242,7 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
  <input id="cK" placeholder="keywords (comma)">
  <small style="color:var(--mute)">ഈ വാക്കുകൾ ടൈപ്പ് ചെയ്താൽ/പറഞ്ഞാൽ ഈ category-യിലേക്ക് തനിയെ പോകും.</small>
  <button class="btn" onclick="saveCat()">Category സേവ് ചെയ്യുക</button>
- <div id="xkBox" style="margin-top:18px;padding-top:12px;border-top:1px solid var(--line)"><h3 style="font-size:14px">🔑 Add Extra Keywords</h3>
-  <small style="color:var(--mute)">Category തിരഞ്ഞെടുക്കൂ</small><select id="xkCat" onchange="xkLoad(1)"></select>
-  <div id="xkHint" style="font-size:12px;color:var(--mute);margin:6px 0 0"></div><div id="xkChips"></div>
-  <input id="xkIn" placeholder="ഈ category-യിലേക്ക് പോകേണ്ട കൂടുതൽ വാക്കുകൾ (കോമ ഇട്ട്)">
-  <small style="color:var(--mute)">ഈ വാക്കുകൾ ടൈപ്പ് ചെയ്താൽ/പറഞ്ഞാൽ ഈ category-യിലേക്ക് തനിയെ പോകും.</small>
-  <button class="btn" onclick="saveXk()">Extra keywords സേവ് ചെയ്യുക</button></div>
+ 
  <h3 style="margin-top:18px;font-size:14px">എല്ലാ categories</h3><div id="cList"></div>
  <button class="btn sec" onclick="closeCat()">അടയ്ക്കുക</button></div></div>
 <div id="amodal" onclick="if(event.target===this)closeAcc()"><div class="sheet" style="max-height:88vh;overflow:auto"><h3 id="amTitle"></h3><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px"><div id="amSum" style="font-size:14px"></div><button class="plus" onclick="closeAcc();openAddAcc(amId)">+</button></div>
@@ -248,9 +255,10 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
  <small style="color:var(--mute);display:block;margin-top:4px">ഒഴിച്ചിട്ടാൽ: ഈ തുക ഇപ്പോഴത്തെ ബാലൻസ് ആകും. തീയതി നൽകിയാൽ: ആ തീയതിയിലെ ബാലൻസ് ഇതാണ്; അതിനു ശേഷമുള്ള ഇടപാടുകൾ മാത്രം ചേർത്ത് ഇപ്പോഴത്തേത് കണക്കാക്കും.</small>
  <div id="aeBillBox" style="display:none"><small>ബിൽ തീയതി (മാസത്തിലെ ദിവസം 1-31)</small><input id="aeSd" type="number" inputmode="numeric" min="1" max="31">
   <small>അവസാന തീയതി (ദിവസം 1-31)</small><input id="aeDd" type="number" inputmode="numeric" min="1" max="31">
-  <small>ബിൽ തീയതിയിലെ (ഉദാ: 21) ഇടപാടുകൾ</small><select id="aeSx"><option value="0">ആ ബില്ലിൽ ഉൾപ്പെടുത്തുക (21 ഉൾപ്പെടെ)</option><option value="1">അടുത്ത ബില്ലിൽ ഉൾപ്പെടുത്തുക (20 വരെ മാത്രം)</option></select></div>
+  <small>ബിൽ തീയതിയിലെ (ഉദാ: 21) ഇടപാടുകൾ</small><select id="aeSx"><option value="0">ആ ബില്ലിൽ ഉൾപ്പെടുത്തുക (21 ഉൾപ്പെടെ)</option><option value="1">അടുത്ത ബില്ലിൽ ഉൾപ്പെടുത്തുക (20 വരെ മാത്രം)</option></select><button type="button" class="btn sec" id="aeSdt">📅 Statement തീയതികൾ</button></div>
  <small>Keywords (കോമ ഇട്ട്)</small><input id="aeKw" autocomplete="off">
  <button class="btn" onclick="saveAccEdit()">സേവ് ചെയ്യുക</button><button class="btn sec" onclick="closeAccEdit()">റദ്ദാക്കുക</button></div></div>
+<div id="sdmodal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;align-items:flex-end;justify-content:center"><div class="sheet" style="max-height:92vh;overflow:auto;width:100%;max-width:520px;background:var(--card,#fff);padding:16px;border-radius:20px 20px 0 0"><h3>📅 Statement തീയതികൾ</h3><div id="sdList"></div><button class="btn sec" onclick="$('sdmodal').style.display='none'">അടയ്ക്കുക</button></div></div>
 <div id="ccmodal" onclick="if(event.target===this)closeCC()"><div class="sheet" style="max-height:92vh;overflow:auto"><h3 id="ccTitle">✎ മാറ്റാം · Expense</h3><div id="ccInfo" style="font-size:14px;margin:4px 0 6px"></div>
  <small>തുക ₹ / Amount</small><input id="ccAmt" type="number" inputmode="decimal">
  <small>തീയതി / Date</small><input id="ccDate" type="date">
@@ -328,7 +336,7 @@ function mergeData(a,b){a=a||{};b=b||{};
    c[k]=pb?Bc[k]:Ac[k];cu[k]=Math.max(ta,tb)}
   const tA=A.tu||0,tB=B.tu||0;let t;
   if(tA!==tB)t=tB>tA?B.t:A.t;else t=(A.t==null&&B.t==null)?null:Math.max(+A.t||0,+B.t||0);
-  return {t:t==null?null:t,tu:Math.max(tA,tB),c,cu}};const A0=a.bud||{},B0=b.bud||{},r=mb(A0,B0),H={};for(const k of new Set([...Object.keys(A0.h||{}),...Object.keys(B0.h||{})]))H[k]=mb((A0.h||{})[k]||{},(B0.h||{})[k]||{});r.h=H;return r})(),ckw:{...(b.ckw||{}),...(a.ckw||{})},alias:(()=>{const m={},A=a.alias||{},B=b.alias||{};for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const x=A[k],y=B[k];m[k]=!y||(x&&(x.u||0)>=(y.u||0))?x:y}return m})(),nd:[...new Set([...(a.nd||[]),...(b.nd||[])])],msd:((a.msdU||0)>=(b.msdU||0)?a.msd:b.msd)||a.msd||b.msd||1,msdU:Math.max(a.msdU||0,b.msdU||0),del}}
+  return {t:t==null?null:t,tu:Math.max(tA,tB),c,cu}};const A0=a.bud||{},B0=b.bud||{},r=mb(A0,B0),H={};for(const k of new Set([...Object.keys(A0.h||{}),...Object.keys(B0.h||{})]))H[k]=mb((A0.h||{})[k]||{},(B0.h||{})[k]||{});r.h=H;return r})(),ckw:{...(b.ckw||{}),...(a.ckw||{})},tk:(()=>{const m={...(b.tk||{})};for(const [k,x] of Object.entries(a.tk||{}))if(!m[k]||(x.u||0)>=(m[k].u||0))m[k]=x;return m})(),alias:(()=>{const m={},A=a.alias||{},B=b.alias||{};for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const x=A[k],y=B[k];m[k]=!y||(x&&(x.u||0)>=(y.u||0))?x:y}return m})(),nd:[...new Set([...(a.nd||[]),...(b.nd||[])])],msd:((a.msdU||0)>=(b.msdU||0)?a.msd:b.msd)||a.msd||b.msd||1,msdU:Math.max(a.msdU||0,b.msdU||0),del}}
 window.emMerge=(c,quiet)=>{if(!localStorage.getItem('em_bak'))localStorage.setItem('em_bak',JSON.stringify(D));D=mergeData(D,c);if(!D.acc.length)D.acc=[{id:1,name:'Cash',group:'cash',open:0}];
  
  localStorage.setItem('em_data',JSON.stringify(D));processRec();if(!quiet)save();render()};
@@ -407,17 +415,14 @@ function catList(ty){const seen=new Set(),o=[];
 const byName=(a,b)=>String(a.n).localeCompare(String(b.n),undefined,{sensitivity:'base',numeric:true});
 const catOpts=ty=>catList(ty).slice().sort(byName).map(x=>`<option value="${esc(x.n)}">${esc(x.n)} ${x.ic}</option>`).join('');
 let cColor=PAL[0],catKind='expense';
-function openCat(kw){catKind='expense';$('cN').value='';$('cI').value='';$('cK').value='';$('xkIn').value='';cColor=PAL[0];drawCat();$('cmodal').style.display='flex';
- if(kw)setTimeout(()=>$('xkBox').scrollIntoView({behavior:'smooth',block:'start'}),120)}
+function openCat(kw){catKind='expense';$('cN').value='';$('cI').value='';$('cK').value='';cColor=PAL[0];drawCat();$('cmodal').style.display='flex';}
 function closeCat(){$('cmodal').style.display='none'}
 function setCK(k){catKind=k;drawCat()}
 function drawCat(){
  document.querySelectorAll('#cseg button').forEach(b=>b.classList.toggle('on',b.dataset.t===catKind));
  $('cPal').innerHTML=PAL.map(c=>`<span onclick="cColor='${c}';drawCat()" style="width:30px;height:30px;border-radius:10px;background:${c};display:inline-block;margin:4px;${cColor===c?'outline:3px solid #1e1b4b;outline-offset:2px':''}"></span>`).join('');
  $('cEmo').innerHTML=EMO.map(e=>`<span onclick="$('cI').value='${e}'" style="font-size:24px;cursor:pointer;margin:3px">${e}</span>`).join('');
- const pv=$('xkCat').value,cs=allCats().filter(c=>c.kind===catKind).sort(byName);
- $('xkCat').innerHTML='<option value="">— Category —</option>'+cs.map(c=>`<option value="${esc(c.n)}">${esc(c.n)} ${c.ic}</option>`).join('');
- if(cs.some(c=>c.n===pv))$('xkCat').value=pv;xkLoad();
+ const cs=allCats().filter(c=>c.kind===catKind).sort(byName);
  $('cList').innerHTML=cs.map(c=>{const idx=D.cats.findIndex(x=>x.n.toLowerCase()===c.n.toLowerCase()&&x.kind===catKind);
   return `<div class="row" style="padding:7px 0"><div class="dot" style="background:${c.c};width:34px;height:34px">${c.ic}</div><div class="grow"><b>${esc(c.n)}</b></div><button class="ib kw" data-n="${esc(c.n)}" onclick="pickXk(this.dataset.n)">${KEY}</button>${idx>=0?`<button class="del" onclick="delCat(${idx})">×</button>`:''}</div>`}).join('')}
 function saveCat(){const n=$('cN').value.trim();if(!n)return toast('പേര് നൽകൂ');
@@ -434,9 +439,29 @@ function xkLoad(clr){const n=$('xkCat').value;if(clr)$('xkIn').value='';
  const c=allCats().find(x=>x.n.toLowerCase()===n.toLowerCase()),b=(c&&c.k)||'';
  $('xkHint').textContent=b?('ഇപ്പോഴുള്ളവ: '+b.split(',').slice(0,10).join(', ')+(b.split(',').length>10?'…':'')):''}
 function xkDel(i){const n=$('xkCat').value.toLowerCase(),a=kwList((D.ckw||{})[n]);a.splice(i,1);D.ckw[n]=a.join(',');save();xkLoad();render()}
-function pickXk(n){$('xkCat').value=n;xkLoad(1);$('xkBox').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('xkIn').focus(),300)}
+function pickXk(n){closeCat();openKwPage('c');$('xkCat').value=n;xkLoad(1)}
+function kwTab(t){document.querySelectorAll('#kwSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['c','a','t'].forEach(k=>$('kwP_'+k).style.display=k===t?'':'none')}
+function openKwPage(t){const s=$('xkCat'),pv=s.value;s.innerHTML='<option value="">— Category —</option>'+allCats().slice().sort(byName).map(c=>`<option value="${esc(c.n)}">${esc(c.n)} ${c.ic}</option>`).join('');s.value=pv;if(s.selectedIndex<0)s.value='';xkLoad();drawAk();drawTk();kwTab(t||'c');setSub('kw')}
+/* warn when a word is already a keyword somewhere else */
+function kwOk(v,self){const hit=[];kwList(v).forEach(w=>{const k=w.toLowerCase(),has=x=>kwList(x).some(y=>y.toLowerCase()===k);
+ for(const c in D.ckw||{})if('c:'+c!==self&&has(D.ckw[c]))hit.push(w+' → '+c);
+ D.acc.forEach(a=>{if('a:'+a.id!==self&&has(a.kw))hit.push(w+' → '+a.name)});
+ const t=(D.tk||{})[alKey(w)];if(self!=='t'&&t&&!t.d)hit.push(w+' → Transfer')});
+ return !hit.length||confirm('ഈ വാക്ക് ഇതിനകം ഉണ്ട്:\n'+hit.join('\n')+'\n\nഎന്നാലും സേവ് ചെയ്യണോ?')}
+function drawTk(){const o=D.acc.filter(a=>a.group!=='emi').map(a=>`<option value="${a.id}">${esc(a.name)} ${GROUPS[a.group].ic}</option>`).join('');
+ ['tkF','tkT'].forEach((id,i)=>{const s=$(id),v=s.value;s.innerHTML=o;s.value=v;if(!v||s.selectedIndex<0)s.selectedIndex=Math.min(i,s.options.length-1)});
+ const nm=id=>esc((accById(id)||{}).name||'?');
+ $('tkList').innerHTML=Object.entries(D.tk||{}).filter(([k,e])=>!e.d).map(([k,e])=>`<div class="row"><div class="grow"><b>${esc(e.w)}</b><small>${nm(e.from)} → ${nm(e.to)}</small></div><button class="del" data-k="${esc(k)}" onclick="delTk(this.dataset.k)">×</button></div>`).join('')}
+function saveTk(){const v=$('tkW').value.trim(),from=+$('tkF').value,to=+$('tkT').value;if(!v)return toast('വാക്കുകൾ ടൈപ്പ് ചെയ്യൂ');
+ if(!from||!to||from===to)return toast('രണ്ട് വ്യത്യസ്ത അക്കൗണ്ട് തിരഞ്ഞെടുക്കൂ');if(!kwOk(v,'t'))return;
+ D.tk=D.tk||{};kwList(v).forEach(w=>{const k=alKey(w);if(k)D.tk[k]={w,from,to,u:Date.now()}});save();$('tkW').value='';drawTk();toast('Keywords സേവ് ചെയ്തു ✔')}
+function delTk(k){D.tk[k]={d:1,u:Date.now()};save();drawTk()}
+/* mark an imported row as transfer (whole word match, longest keyword wins) */
+function ssTk(r){const n=' '+alKey(r.raw)+' ';let best='';for(const k in D.tk||{}){const e=D.tk[k];if(!e.d&&k.length>best.length&&n.includes(' '+k+' ')&&accById(e.from)&&accById(e.to))best=k}
+ if(!best)return;const e=D.tk[best];r.tr=true;r.a=r.income?e.to:e.from;r.oth=r.income?e.from:e.to;r.f=e.from;r.t=e.to}
 function saveXk(){const n=$('xkCat').value;if(!n)return toast('ഏതെങ്കിലും ഒരു category തിരഞ്ഞെടുക്കൂ');
  const v=$('xkIn').value.trim();if(!v)return toast('വാക്കുകൾ ടൈപ്പ് ചെയ്യൂ');
+ if(!kwOk(v,'c:'+n.toLowerCase()))return;
  D.ckw=D.ckw||{};D.ckw[n.toLowerCase()]=kwMerge(D.ckw[n.toLowerCase()],v);save();$('xkIn').value='';xkLoad();render();toast('Extra keywords സേവ് ചെയ്തു ✔')}
 
 const SP={},tabStack=[];
@@ -596,7 +621,7 @@ function openAccEdit(id){const a=accById(id);if(!a)return;aeId=id;
  const sv=a.asOn?+a.open:balance(a);$('aeBal').value=r2(liab?-sv:sv);
  $('aeAsOn').value=a.asOn||'';
  $('aeBillBox').style.display=a.group==='card'?'block':'none';
- $('aeSd').value=a.sd||'';$('aeDd').value=a.dd||'';$('aeSx').value=a.sx?'1':'0';
+ $('aeSd').value=a.sd||'';$('aeDd').value=a.dd||'';$('aeSx').value=a.sx?'1':'0';$('aeSdt').style.display=a.group==='card'?'':'none';$('aeSdt').onclick=()=>openSdt(a.id);
  $('aeKw').value=a.kw||'';
  $('aemodal').style.display='flex'}
 function closeAccEdit(){$('aemodal').style.display='none'}
@@ -799,19 +824,41 @@ function autoCard(){const l=D.rec.filter(r=>r.kind==='auto'),A=D.acc.filter(a=>a
 const sDate=(a,y,m)=>{const f1=new Date(y,m,1),k=f1.getFullYear()+'-'+String(f1.getMonth()+1).padStart(2,'0');return dOf(f1.getFullYear(),f1.getMonth(),(a.so&&a.so[k])||a.sd)};
 function setSd(id,v){const a=accById(id);if(!a||!v)return;const k=v.slice(0,7),d=+v.slice(8);a.so=a.so||{};if(d===a.sd)delete a.so[k];else a.so[k]=d;a.u=Date.now();save();render();toast('ബിൽ തീയതി മാറ്റി ✔')}
 const cutD=(a,d)=>f(a.sx?new Date(d.getFullYear(),d.getMonth(),d.getDate()-1):d);
+const mKey=d=>f(d).slice(0,7);
+const cyE=(a,d)=>{const y=+d.slice(0,4),m=+d.slice(5,7)-1;let x=sDate(a,y,m);if(d>cutD(a,x))x=sDate(a,y,m+1);return x};
+/* date used for billing: an entry moved to the next bill counts from the day after its cycle */
+const bDate=(a,t)=>{if(!t.nx||t.acc!=a.id)return t.date;const c=cyE(a,t.date),e=new Date(c.getFullYear(),c.getMonth(),c.getDate()+(a.sx?0:1));return f(e)};
+const dueOf=(a,x)=>{const o=a.du&&a.du[mKey(x)];return o?new Date(o+'T00:00:00'):dOf(x.getFullYear(),x.getMonth()+(a.dd>a.sd?0:1),a.dd)};
+function nxToggle(id){const t=D.tx.find(x=>x.id===id);if(!t)return;t.nx=t.nx?0:1;t.u=Date.now();save();render();openAccTx(t.acc);toast(t.nx?'അടുത്ത ബില്ലിലേക്ക് മാറ്റി ✔':'തിരികെ വെച്ചു ✔')}
+let sdId=0;
+function openSdt(id){sdId=id;sdDraw();$('sdmodal').style.display='flex'}
+function sdDraw(){const a=accById(sdId);if(!a||!a.sd)return $('sdList').innerHTML='<div class="empty">ആദ്യം ബിൽ തീയതി സേവ് ചെയ്യൂ</div>';
+ const n=new Date();let h='';
+ for(let i=1;i>=-10;i--){const m=new Date(n.getFullYear(),n.getMonth()+i,1),Y=m.getFullYear(),M=m.getMonth(),k=mKey(m),E=sDate(a,Y,M),P=sDate(a,Y,M-1),st=new Date(P.getFullYear(),P.getMonth(),P.getDate()+(a.sx?0:1)),L=cutD(a,E),S=f(st);
+  const sum=D.tx.reduce((q,t)=>{if((t.type==='expense'||t.type==='transfer')&&t.acc==a.id){const d=bDate(a,t);if(d>=S&&d<=L)q+=t.amt}return q},0),tot=(a.tot||{})[k],df=tot!=null?Math.round((tot-sum)*100)/100:0;
+  const inp=(l,v,fn)=>`<label style="display:block"><small>${l}</small><input type="date" value="${v}" onchange="${fn}('${k}',this.value)"></label>`;
+  h+=`<div style="border:1.5px solid var(--line);border-radius:12px;padding:8px;margin-top:8px"><b>${k.slice(5)}/${Y} ബിൽ</b>${inp('Start date',S,'sdStart')}${inp('End date (statement തീയതി)',f(E),'sdEnd')}${a.dd?inp('Due date',f(dueOf(a,E)),'sdDue'):''}<small>Statement-ലെ ആകെ ചെലവ് ₹</small><input type="number" inputmode="decimal" value="${tot??''}" onchange="sdTot('${k}',this.value)"><small>ആപ്പിലെ ചെലവ്: <b>${inr(sum)}</b>${tot!=null?(df?` · <b style="color:#b91c1c">വ്യത്യാസം ${inr(Math.abs(df))} ${df>0?'കുറവ്':'കൂടുതൽ'}</b>`:' · ✔ ഒക്കുന്നു'):''}</small></div>`}
+ $('sdList').innerHTML=h}
+function sdSave(a){a.u=Date.now();save();render();sdDraw()}
+function sdSet(k,d){const a=accById(sdId);a.so=a.so||{};if(d===a.sd)delete a.so[k];else a.so[k]=d;sdSave(a)}
+function sdEnd(k,v){if(!v||v.slice(0,7)!==k){toast('അതേ മാസത്തിലെ തീയതി കൊടുക്കൂ');return sdDraw()}sdSet(k,+v.slice(8))}
+function sdStart(k,v){const a=accById(sdId),p=mKey(new Date(+k.slice(0,4),+k.slice(5)-2,1));let e=v?new Date(v+'T00:00:00'):null;if(e&&!a.sx)e.setDate(e.getDate()-1);
+ if(!e||mKey(e)!==p){toast('മുൻ ബില്ലിന്റെ മാസവുമായി ഒക്കുന്നില്ല');return sdDraw()}sdSet(p,e.getDate())}
+function sdDue(k,v){const a=accById(sdId);a.du=a.du||{};if(v)a.du[k]=v;else delete a.du[k];sdSave(a)}
+function sdTot(k,v){const a=accById(sdId);a.tot=a.tot||{};if(v==='')delete a.tot[k];else a.tot[k]=+v;sdSave(a)}
 function cardAmts(a){if(!a.sd||!a.dd)return null;
  const n=new Date(),Y=n.getFullYear(),M=n.getMonth();let ls=sDate(a,Y,M);if(ls>n)ls=sDate(a,Y,M-1);
  const LC=cutD(a,ls);let cb=Math.max(0,-a.open),cy=0,pay=0;
- D.tx.forEach(t=>{if(a.asOn&&t.date<=a.asOn)return;if((t.type==='expense'||t.type==='transfer')&&t.acc==a.id){t.date<=LC?cb+=t.amt:cy+=t.amt}
+ D.tx.forEach(t=>{if(a.asOn&&t.date<=a.asOn)return;if((t.type==='expense'||t.type==='transfer')&&t.acc==a.id){bDate(a,t)<=LC?cb+=t.amt:cy+=t.amt}
   if((t.type==='income'&&t.acc==a.id)||(t.type==='transfer'&&t.to==a.id))pay+=t.amt});
  return {billed:Math.max(0,cb-pay),cy}}
 function cardTotals(list){let b=0,u=0;list.forEach(a=>{const x=cardAmts(a);if(x){b+=x.billed;u+=x.cy}});
  return `<div class="cinfo" style="grid-template-columns:1fr 1fr;margin:4px 0 6px"><div><small>Billed</small><b>${inr(b)}</b></div><div><small>Unbilled</small><b>${inr(u)}</b></div></div>`}
 function cardHtml(a){if(!a.sd||!a.dd)return '';
  const n=new Date(),Y=n.getFullYear(),M=n.getMonth();let ls=sDate(a,Y,M);if(ls>n)ls=sDate(a,Y,M-1);
- const due=dOf(ls.getFullYear(),ls.getMonth()+(a.dd>a.sd?0:1),a.dd),L=f(ls),LC=cutD(a,ls),nb=sDate(a,ls.getFullYear(),ls.getMonth()+1);
+ const due=dueOf(a,ls),L=f(ls),LC=cutD(a,ls),nb=sDate(a,ls.getFullYear(),ls.getMonth()+1);
  let cb=Math.max(0,-a.open),cy=0,pay=0;
- D.tx.forEach(t=>{if(a.asOn&&t.date<=a.asOn)return;if((t.type==='expense'||t.type==='transfer')&&t.acc==a.id){t.date<=LC?cb+=t.amt:cy+=t.amt}
+ D.tx.forEach(t=>{if(a.asOn&&t.date<=a.asOn)return;if((t.type==='expense'||t.type==='transfer')&&t.acc==a.id){bDate(a,t)<=LC?cb+=t.amt:cy+=t.amt}
   if((t.type==='income'&&t.acc==a.id)||(t.type==='transfer'&&t.to==a.id))pay+=t.amt});
  const billed=Math.max(0,cb-pay),days=Math.ceil((due-new Date(Y,M,n.getDate()))/864e5),paid=cb>0&&billed===0,nd=Math.ceil((nb-new Date(Y,M,n.getDate()))/864e5);
  return `<div class="cinfo"><div style="cursor:pointer" onclick="cardBreak(${a.id})"><small>Billed 🔍</small><b>${paid?'✔ Paid':inr(billed)}</b></div>${billed===0?`<div><small>അടുത്ത ബിൽ ${f(nb)}</small><b>${nd} ദിവസം</b></div>`:''}${billed===0?'':`<div><small>അവസാന തീയതി ${f(due)}</small><b style="color:${days<=3&&!paid?'#e11d48':'inherit'}">${days<0?'കഴിഞ്ഞു':days+' ദിവസം'}</b></div>`}<div><small>Unbilled</small><b>${inr(cy)}</b></div>${billed>0?`<button class="add" style="grid-column:1/-1" onclick="openPay(${a.id},${billed})">✔ Paid ആക്കൂ</button>`:''}<label style="grid-column:1/-1"><small>ഈ മാസത്തെ സ്റ്റേറ്റ്മെൻറ് വന്ന തീയതി</small><input type="date" value="${f(sDate(a,Y,M))}" min="${f(new Date(Y,M,1))}" max="${f(new Date(Y,M+1,0))}" onchange="setSd(${a.id},this.value)"></label></div>`}
@@ -897,18 +944,18 @@ function openAccTx(id,keep){const a=accById(id);if(!a)return;if(!keep||amId!==id
  const cyc=a.group==='card'&&a.sd>0,groups=[];let curG=null,plain='';
  const cyS=d=>{const p=String(d).split('-'),y=+p[0],m=+p[1]-1;let s=sDate(a,y,m);if(a.sx?String(d)>=f(s):String(d)>f(s))s=sDate(a,y,m+1);return f(s)};
  let tgt='',barL;
- if(cyc){const cu=cyS(todayStr()).split('-');const bd=sDate(a,+cu[0],+cu[1]-1+accOff);tgt=f(bd);l=l.filter(t=>cyS(t.date)===tgt);
+ if(cyc){const cu=cyS(todayStr()).split('-');const bd=sDate(a,+cu[0],+cu[1]-1+accOff);tgt=f(bd);l=l.filter(t=>cyS(bDate(a,t))===tgt);
   const pb=sDate(a,bd.getFullYear(),bd.getMonth()-1),sd0=new Date(pb.getFullYear(),pb.getMonth(),pb.getDate()+(a.sx?0:1));barL='💳 '+fd(f(sd0))+' → '+fd(cutD(a,bd))}
  else{l=l.filter(t=>mOf(t.date)===mk(accOff));barL=periodLabel(accOff)}
  l.forEach(t=>{const inn=(t.type==='income'&&t.acc==id)||(t.type==='transfer'&&t.to==id&&t.acc!=id),isT=t.type==='transfer';if(isT){inn?tri+=t.amt:tro+=t.amt}else if(inn)inc+=t.amt;else ex+=t.amt;
   const m=t.type==='transfer'?{ic:'⇄',c:'#2563eb'}:catMeta(t.cat);
   const ttl=t.type==='transfer'?(inn?'← '+esc(accById(t.acc)?.name||'?'):'→ '+esc(accById(t.to)?.name||'?')):esc(t.cat);
   const h=`<div class="row"><div class="dot" style="background:${m.c}">${m.ic}</div><div class="grow"><b>${ttl}</b><small>${fd(t.date)}${t.note?' · '+esc(t.note):''}</small></div><div class="amt ${isT?'transfer':inn?'income':'expense'}">${inn?'+':'−'}${inr(t.amt)}</div><button class="del" onclick="accDel(${t.id})">×</button></div>`;
-  if(cyc){const k=cyS(t.date);if(!curG||curG.k!==k){curG={k,ex:0,inc:0,h:''};groups.push(curG)}if(inn)curG.inc+=t.amt;else if(!isT)curG.ex+=t.amt;curG.h+=h}else plain+=h});
+  if(cyc){const k=cyS(bDate(a,t));curG=groups.find(g=>g.k===k);if(!curG){curG={k,ex:0,inc:0,h:''};groups.push(curG)}if(inn)curG.inc+=t.amt;else if(!isT)curG.ex+=t.amt;curG.h+=h+(t.acc==id&&!inn?`<button type="button" class="chip" style="border:0;cursor:pointer;margin:0 0 6px" onclick="nxToggle(${t.id})">${t.nx?'↩ തിരികെ വെക്കൂ':'⏭ അടുത്ത ബില്ലിലേക്ക്'}</button>`:'')}else plain+=h});
  if(cyc&&!groups.length)groups.push({k:tgt,ex:0,inc:0,h:''});
  let html=plain;
  if(cyc){html=groups.map(g=>{const sp=g.k.split('-'),S=new Date(+sp[0],+sp[1]-1,+sp[2]),P=sDate(a,S.getFullYear(),S.getMonth()-1),st=new Date(P.getFullYear(),P.getMonth(),P.getDate()+(a.sx?0:1));
-   const due=a.dd>0?dOf(S.getFullYear(),S.getMonth()+(a.dd>a.sd?0:1),a.dd):null,open=g.k>=todayStr();
+   const due=a.dd>0?dueOf(a,S):null,open=g.k>=todayStr();
    return `<div style="margin:16px 0 4px;padding:8px 10px;border-top:3px dashed ${open?'#16a34a':'#ef4444'};background:${open?'#f0fdf4':'#fff5f5'};border-radius:10px;font-size:12.5px;line-height:1.5"><b>${open?'🟢 നടപ്പ് സൈക്കിൾ (അടുത്ത ബില്ലിൽ വരും)':'🧾 ബിൽ സൈക്കിൾ'}</b><br>${fd(f(st))} → ${fd(cutD(a,S))}<br>ബിൽ തീയതി ${fd(g.k)}${due?' · അവസാന തീയതി '+fd(f(due)):''}<br>ചെലവ്: <b>${inr(g.ex)}</b>${g.inc?' · അടവ്/വരവ്: <b>'+inr(g.inc)+'</b>':''}</div>`+(g.h||'<div class="empty">ഈ സൈക്കിളിൽ ഇടപാടുകൾ ഒന്നുമില്ല</div>')}).join('')}
  const nb='border:0;background:#f1f3f9;color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:18px;padding:0;flex:none';
  const bar=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px"><button type="button" aria-label="Previous" style="${nb}" onclick="accGo(-1)" ${accOff<=-60?'disabled':''}>‹</button><b style="font-size:15px;text-align:center">${barL}${accOff===0?'':' <button type="button" onclick="accGo(-accOff)" style="border:0;background:#eef2ff;color:#4338ca;border-radius:10px;padding:2px 8px;font-size:12px;margin-left:6px">'+'ഈ മാസം'+'</button>'}</b><button type="button" aria-label="Next" style="${nb}" onclick="accGo(1)" ${accOff>=12?'disabled':''}>›</button></div>`;
@@ -941,7 +988,7 @@ function cardBreak(id){const a=accById(id);if(!a)return;cbId=id;
  const op=Math.max(0,-a.open);let old=0,cyc=0,pay=0;const lo=[],lc=[],lp=[],cnt={};
  D.tx.forEach(t=>{if(a.asOn&&t.date<=a.asOn)return;
   if((t.type==='expense'||t.type==='transfer')&&t.acc==a.id){const k=t.type+'|'+t.amt+'|'+t.date+'|'+t.to;cnt[k]=(cnt[k]||0)+1;
-   if(t.date<=pvC){old+=t.amt;lo.push(t)}else if(t.date<=LC){cyc+=t.amt;lc.push(t)}}
+   if(bDate(a,t)<=pvC){old+=t.amt;lo.push(t)}else if(bDate(a,t)<=LC){cyc+=t.amt;lc.push(t)}}
   if((t.type==='income'&&t.acc==a.id)||(t.type==='transfer'&&t.to==a.id)){pay+=t.amt;lp.push(t)}});
  const billed=Math.max(0,op+old+cyc-pay);
  const rw=(k,v,b)=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><small style="margin:0">${k}</small><b${b?' style="color:#b91c1c"':''}>${v}</b></div>`;
@@ -1105,8 +1152,8 @@ function drawAk(){const s=$('akAcc');if(!s)return;const h=D.acc.filter(a=>a.grou
  if(s.dataset.h!==h){const v=s.value;s.innerHTML=h;s.dataset.h=h;if(D.acc.some(a=>a.id==v))s.value=v}akLoad()}
 function akDel(i){const a=accById($('akAcc').value);if(!a)return;const l=kwList(a.kw);l.splice(i,1);a.kw=l.join(',');a.u=Date.now();save();akLoad()}
 function saveAk(){const a=accById($('akAcc').value);if(!a)return toast('അക്കൗണ്ട് തിരഞ്ഞെടുക്കൂ');const v=$('akIn').value.trim();if(!v)return toast('വാക്കുകൾ ടൈപ്പ് ചെയ്യൂ');
- a.kw=kwMerge(a.kw,v);a.u=Date.now();save();$('akIn').value='';akLoad();toast('Keywords സേവ് ചെയ്തു ✔')}
-const SUBS={'':'setMenu',cat:'setCat',acc:'setAcc',month:'setMonth',lang:'setLangBox',exp:'setExp',alias:'setAlias',stmt:'setStmt'};
+ if(!kwOk(v,'a:'+a.id))return;a.kw=kwMerge(a.kw,v);a.u=Date.now();save();$('akIn').value='';akLoad();toast('Keywords സേവ് ചെയ്തു ✔')}
+const SUBS={kw:'setKw','':'setMenu',cat:'setCat',acc:'setAcc',month:'setMonth',lang:'setLangBox',exp:'setExp',alias:'setAlias',stmt:'setStmt'};
 function saveFile(name,mime,text){const blob=new Blob([text],{type:mime});
  try{const f=new File([blob],name,{type:mime});if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(()=>{});return}}catch(e){}
  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}catch(e){}
@@ -1347,6 +1394,7 @@ Category തിരഞ്ഞെടുക്കൂ¦Choose a category
 ഈ category-യിലേക്ക് പോകേണ്ട കൂടുതൽ വാക്കുകൾ (കോമ ഇട്ട്)¦Extra words that should go to this category (comma separated)
 Extra keywords സേവ് ചെയ്യുക¦Save extra keywords
 Extra keywords സേവ് ചെയ്തു ✔¦Extra keywords saved ✔
+സ്ക്രീൻഷോട്ട് / PDF-ലെ പേരിൽ ഈ വാക്ക് കണ്ടാൽ തനിയെ Transfer ആകും.¦Imported screenshot / PDF rows with this word become a Transfer.
 ഏതെങ്കിലും ഒരു category തിരഞ്ഞെടുക്കൂ¦Choose a category first
 ഈ പേരിൽ category ഉണ്ട്¦A category with this name already exists
 ഇപ്പോഴുള്ളവ: ¦Current: 
@@ -1547,7 +1595,7 @@ function ssMatchAll(){
 }
 function ssMatch(){ssMatchAll()}
 function ssEdit(i){const r=SS.rows[i];if(!r)return;const was=r.dup;ssMatchAll();if(r.dup!==was)r.on=!r.dup&&(SS.mode==='transfer'||r.tr||!r.income);ssDraw()}
-function ssGlobalCh(){SS.rows.forEach(r=>{r.f=0;r.t=0;r.a=0});ssRematch()}
+function ssGlobalCh(){SS.rows.forEach(r=>{r.f=0;r.t=0;r.a=0;ssTk(r)});ssRematch()}
 function ssRowAcc(i,k,v){const r=SS.rows[i];if(!r)return;r[k]=+v;ssMatchAll();r.on=!r.dup&&(SS.mode==='transfer'||!r.income||k==='a'&&r.on);ssDraw()}
 function ssAccSel(i,k,val){return '<select onchange="ssRowAcc('+i+',\''+k+'\',this.value)" style="flex:1;min-width:0;margin:0;padding:10px 4px;font-size:13px">'+D.acc.filter(a=>a.group!=='emi').map(a=>'<option value="'+a.id+'"'+(a.id===val?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select>'}
 function ssRematch(){ssMatchAll();SS.rows.forEach(r=>{r.on=!r.dup&&(SS.mode==='transfer'||r.tr||!r.income)});ssDraw()}
@@ -1644,8 +1692,8 @@ async function ssRun(files){files=[...(files||[])];if(!files.length||SS.busy)ret
    await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});return worker};
   const addRows=(TXT,sid)=>{
    const newR=[];ssParse(TXT).forEach(r=>{r.src=sid;r.raw=r.name;{const al=aliasFor(r.name);if(al&&al.to){r.name=al.to;r.aliased=1;r.aliasTo=al.to;if(!r.income&&al.cat)r.aliasCat=al.cat}}{const ac=accById(acc);if(r.stmt&&ac&&ac.sx&&ac.sd&&r.date&&/emi|interest|gst|fee|charge/i.test(r.name)&&r.date===f(sDate(ac,+r.date.slice(0,4),+r.date.slice(5,7)-1))){const p=r.date.split('-');r.date=f(new Date(+p[0],+p[1]-1,+p[2]-1))}}r.cat=ssCatFor(r);r.noDate=!r.date||!!r.guess;if(!r.date)r.date=todayStr();if(r.date>todayStr())r.date=todayStr();
-    SS.rows.push(r);newR.push(r)});
-   ssMatchAll();newR.forEach(r=>{r.on=!r.dup&&(SS.mode==='transfer'||!r.income)});return newR.length};
+    ssTk(r);SS.rows.push(r);newR.push(r)});
+   ssMatchAll();newR.forEach(r=>{r.on=!r.dup&&(SS.mode==='transfer'||r.tr||!r.income)});return newR.length};
   for(let cur=0;cur<files.length;cur++){
    const file=files[cur],sid=++SS.n;const wrap=document.createElement('span');wrap.dataset.s=sid;wrap.style.cssText='position:relative;display:inline-block;margin:6px 6px 0 0;vertical-align:top';
    const pdfF=isPdf(file);let thumb;
